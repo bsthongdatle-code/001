@@ -1,0 +1,4111 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <title>MATHVERSE — The Ultimate Math Challenge</title>
+  <meta name="description" content="Think Fast. Calculate Faster. Become a Math Legend. Single-file interactive math game with 8 modes, Boss Battles, Daily Challenge, Web Audio API & Canvas FX." />
+  <style>
+    :root {
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-pill: 999px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --transition-fast: 160ms var(--ease-out);
+      --transition-med: 280ms var(--ease-out);
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #070B19;
+      --bg-secondary: #0B1228;
+      --bg-surface: #0F172A;
+      --bg-elevated: #17223B;
+      --bg-glass: rgba(15, 23, 42, 0.84);
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --accent-cyan: #22D3EE;
+      --accent-cyan-text: #070B19;
+      --accent-purple: #A78BFA;
+      --accent-purple-solid: #7C3AED;
+      --accent-purple-text: #FFFFFF;
+      --accent-blue: #60A5FA;
+      --success: #34D399;
+      --success-text: #070B19;
+      --danger: #FB7185;
+      --danger-text: #070B19;
+      --warning: #FBBF24;
+      --warning-text: #070B19;
+      --border-ui: #64748B;
+      --border-subtle: rgba(100, 116, 139, 0.35);
+      --shadow-card: 0 18px 42px rgba(2, 6, 23, 0.58);
+      --glow-cyan: 0 0 26px rgba(34, 211, 238, 0.32);
+      --glow-purple: 0 0 28px rgba(124, 58, 237, 0.38);
+      --grid-line: rgba(96, 165, 250, 0.08);
+      --orb-a: rgba(124, 58, 237, 0.28);
+      --orb-b: rgba(34, 211, 238, 0.22);
+      --orb-c: rgba(59, 130, 246, 0.2);
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #F1F5F9;
+      --bg-secondary: #E2E8F0;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #F8FAFC;
+      --bg-glass: rgba(255, 255, 255, 0.9);
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #475569;
+      --accent-cyan: #0E7490;
+      --accent-cyan-text: #FFFFFF;
+      --accent-purple: #6D28D9;
+      --accent-purple-solid: #6D28D9;
+      --accent-purple-text: #FFFFFF;
+      --accent-blue: #1D4ED8;
+      --success: #047857;
+      --success-text: #FFFFFF;
+      --danger: #BE123C;
+      --danger-text: #FFFFFF;
+      --warning: #B45309;
+      --warning-text: #FFFFFF;
+      --border-ui: #64748B;
+      --border-subtle: #CBD5E1;
+      --shadow-card: 0 14px 30px rgba(15, 23, 42, 0.1);
+      --glow-cyan: 0 8px 24px rgba(14, 116, 144, 0.2);
+      --glow-purple: 0 8px 24px rgba(109, 40, 217, 0.22);
+      --grid-line: rgba(15, 23, 42, 0.055);
+      --orb-a: rgba(109, 40, 217, 0.12);
+      --orb-b: rgba(14, 116, 144, 0.12);
+      --orb-c: rgba(29, 78, 216, 0.1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      touch-action: manipulation;
+    }
+
+    body {
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      position: relative;
+    }
+
+    /* Animated Ambient Background (pure CSS, GPU-composited) */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    .bg-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(72px);
+      will-change: transform;
+      animation: orbFloat 18s ease-in-out infinite alternate;
+    }
+    .bg-orb.a { width: 42vw; height: 42vw; min-width: 260px; min-height: 260px; background: var(--orb-a); top: -12%; left: -10%; }
+    .bg-orb.b { width: 38vw; height: 38vw; min-width: 240px; min-height: 240px; background: var(--orb-b); bottom: -10%; right: -8%; animation-delay: -6s; animation-duration: 22s; }
+    .bg-orb.c { width: 28vw; height: 28vw; min-width: 180px; min-height: 180px; background: var(--orb-c); top: 38%; left: 48%; animation-delay: -11s; animation-duration: 25s; }
+
+    .bg-glyph {
+      position: absolute;
+      font-weight: 800;
+      font-size: clamp(2.2rem, 5vw, 4.4rem);
+      color: var(--accent-cyan);
+      opacity: 0.07;
+      user-select: none;
+      animation: glyphDrift 16s linear infinite;
+    }
+
+    @keyframes orbFloat {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(5vw, 4vh, 0) scale(1.12); }
+    }
+    @keyframes glyphDrift {
+      0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+      50% { transform: translate3d(0, -28px, 0) rotate(12deg); }
+      100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+    }
+
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 950;
+    }
+
+    /* Layout Shell */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px clamp(12px, 3vw, 24px) 36px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border-ui);
+      border-radius: var(--radius-pill);
+      padding: 6px 14px 6px 8px;
+      cursor: pointer;
+      color: var(--text-primary);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      min-height: 44px;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .brand-mini:hover { transform: translateY(-1px); box-shadow: var(--glow-cyan); }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      min-height: 44px;
+      min-width: 44px;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid var(--accent-cyan);
+      outline-offset: 2px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), filter var(--transition-fast);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1.5px solid var(--border-ui);
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); }
+    .btn:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent-cyan);
+      color: var(--accent-cyan-text);
+      border-color: transparent;
+      box-shadow: var(--glow-cyan);
+    }
+    .btn-purple {
+      background: var(--accent-purple-solid);
+      color: var(--accent-purple-text);
+      border-color: transparent;
+      box-shadow: var(--glow-purple);
+    }
+    .btn-success {
+      background: var(--success);
+      color: var(--success-text);
+      border-color: transparent;
+    }
+    .btn-danger {
+      background: var(--danger);
+      color: var(--danger-text);
+      border-color: transparent;
+    }
+    .btn-warning {
+      background: var(--warning);
+      color: var(--warning-text);
+      border-color: transparent;
+    }
+    .btn-ghost {
+      background: transparent;
+      border: 1.5px solid var(--border-ui);
+      color: var(--text-primary);
+    }
+    .btn-lg {
+      padding: 14px 28px;
+      font-size: 1.08rem;
+      border-radius: var(--radius-md);
+      min-height: 52px;
+    }
+    .btn-sm { padding: 6px 12px; font-size: 0.85rem; min-height: 44px; }
+    .btn-icon {
+      padding: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      font-size: 1.15rem;
+    }
+
+    /* Screens */
+    .screen { display: none; animation: screenIn 320ms var(--ease-out) both; }
+    .screen.active { display: block; }
+
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: clamp(16px, 3vw, 24px);
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-accent { border-color: var(--border-ui); }
+
+    /* Storage Notice */
+    .storage-warn {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--warning);
+      color: var(--text-primary);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+    }
+    .storage-warn.show { display: flex; }
+
+    /* HOME SCREEN */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+      margin-bottom: 20px;
+    }
+
+    .hero-main {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .logo-lockup {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+
+    .logo-title {
+      margin: 0;
+      font-size: clamp(2rem, 5.2vw, 3.6rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      line-height: 1.02;
+      background: linear-gradient(120deg, var(--accent-cyan), var(--accent-purple), var(--accent-blue));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    [data-theme="light"] .logo-title {
+      background: linear-gradient(120deg, #0E7490, #6D28D9, #1D4ED8);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    .slogan {
+      margin: 6px 0 18px;
+      font-size: clamp(1rem, 2.2vw, 1.25rem);
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .nav-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-ui);
+      color: var(--text-primary);
+      text-align: left;
+      transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .nav-tile:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-cyan);
+      box-shadow: var(--glow-cyan);
+    }
+    .nav-tile-icon { font-size: 1.45rem; }
+    .nav-tile-title { font-weight: 800; font-size: 0.96rem; }
+    .nav-tile-sub { font-size: 0.8rem; color: var(--text-muted); }
+
+    /* Player Status Panel */
+    .profile-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      justify-content: space-between;
+    }
+
+    .profile-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .avatar-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-purple-solid), var(--accent-cyan));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.35rem;
+      color: #FFFFFF;
+      flex-shrink: 0;
+      border: 2px solid var(--border-ui);
+    }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--accent-purple);
+      color: var(--accent-purple);
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .xp-track {
+      width: 100%;
+      height: 12px;
+      background: var(--bg-elevated);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      border: 1px solid var(--border-ui);
+    }
+    .xp-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple-solid));
+      border-radius: var(--radius-pill);
+      transition: width 550ms var(--ease-out);
+    }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .mini-stat {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .mini-stat-val {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--text-primary);
+    }
+    .mini-stat-lbl {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .perk-strip {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(1.35rem, 3vw, 1.85rem);
+      font-weight: 900;
+    }
+
+    /* MODES SCREEN */
+    .diff-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .pill {
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--border-ui);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 0.86rem;
+      min-height: 44px;
+      transition: all var(--transition-fast);
+    }
+    .pill.active {
+      background: var(--accent-cyan);
+      color: var(--accent-cyan-text);
+      border-color: transparent;
+      box-shadow: var(--glow-cyan);
+    }
+
+    .modes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .mode-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-ui);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+      transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .mode-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent-cyan);
+      box-shadow: var(--glow-cyan);
+    }
+
+    .mode-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .mode-num {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--accent-cyan);
+      text-transform: uppercase;
+    }
+    .mode-title {
+      margin: 4px 0 6px;
+      font-size: 1.12rem;
+      font-weight: 900;
+    }
+    .mode-desc {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+    .mode-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .boss-picker {
+      margin-top: 16px;
+      display: none;
+    }
+    .boss-picker.show { display: block; }
+    .boss-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 12px;
+    }
+    .boss-tile {
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border-ui);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+      color: var(--text-primary);
+      transition: transform var(--transition-fast), border-color var(--transition-fast);
+    }
+    .boss-tile:hover { transform: translateY(-3px); border-color: var(--danger); }
+    .boss-tile.cleared { border-color: var(--success); }
+
+    /* GAMEPLAY SCREEN */
+    .hud-top {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .hud-left, .hud-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .hud-right { justify-content: flex-end; }
+    .hud-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-ui);
+      font-size: 0.85rem;
+      font-weight: 800;
+      min-height: 36px;
+    }
+    .timer-pill {
+      font-size: 1.25rem;
+      font-weight: 900;
+      padding: 6px 18px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 2px solid var(--accent-cyan);
+      color: var(--text-primary);
+      min-width: 96px;
+      text-align: center;
+    }
+    .timer-pill.urgent {
+      border-color: var(--danger);
+      color: var(--danger);
+      animation: urgentPulse 600ms ease-in-out infinite alternate;
+    }
+    .timer-pill.frozen {
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+    @keyframes urgentPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+
+    .hud-sub {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .hud-stat {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .hud-stat-val { font-size: 1.15rem; font-weight: 900; }
+    .hud-stat-lbl { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+    /* Combo Meter */
+    .combo-meter {
+      height: 8px;
+      background: var(--bg-elevated);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 12px;
+    }
+    .combo-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--warning), var(--danger));
+      transition: width 260ms var(--ease-out);
+    }
+
+    /* Progress Bar */
+    .q-progress {
+      height: 6px;
+      background: var(--bg-elevated);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .q-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-cyan);
+      transition: width 260ms var(--ease-out);
+    }
+
+    /* Boss Arena */
+    .boss-arena {
+      display: none;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 14px;
+      padding: 14px 18px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--danger);
+      border-radius: var(--radius-md);
+    }
+    .boss-arena.show { display: flex; }
+    .boss-avatar {
+      width: 76px;
+      height: 76px;
+      flex-shrink: 0;
+      animation: bossBob 2.6s ease-in-out infinite alternate;
+    }
+    .boss-avatar.hit { animation: bossHit 260ms ease; }
+    .boss-avatar.attack { animation: bossAttack 320ms ease; }
+    @keyframes bossBob { from { transform: translateY(0); } to { transform: translateY(-6px); } }
+    @keyframes bossHit {
+      0%, 100% { transform: scale(1); filter: none; }
+      50% { transform: scale(0.88) rotate(-8deg); filter: brightness(2); }
+    }
+    @keyframes bossAttack {
+      0%, 100% { transform: translateX(0); }
+      40% { transform: translateX(14px) scale(1.1); }
+    }
+    .boss-bars { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .bar-row { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 800; }
+    .hp-track { height: 12px; background: var(--bg-elevated); border-radius: var(--radius-pill); overflow: hidden; border: 1px solid var(--border-ui); }
+    .hp-fill { height: 100%; background: var(--danger); transition: width 260ms var(--ease-out); }
+    .en-fill { height: 100%; background: var(--success); transition: width 260ms var(--ease-out); }
+
+    /* Event Banner */
+    .event-banner {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 14px;
+      margin-bottom: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--warning);
+      color: var(--warning-text);
+      font-weight: 900;
+      font-size: 0.9rem;
+      letter-spacing: 0.03em;
+    }
+    .event-banner.show { display: flex; animation: screenIn 240ms var(--ease-out); }
+
+    /* Arena Card */
+    .arena-card {
+      text-align: center;
+      position: relative;
+      padding: clamp(18px, 3.6vw, 32px) clamp(14px, 3vw, 28px);
+      transition: border-color 180ms ease, box-shadow 180ms ease;
+    }
+    .arena-card.flash-ok { border-color: var(--success); box-shadow: 0 0 32px rgba(52, 211, 153, 0.35); }
+    .arena-card.flash-bad { border-color: var(--danger); box-shadow: 0 0 32px rgba(251, 113, 133, 0.35); }
+    .shake { animation: shakeAnim 320ms ease; }
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .q-tags {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .tag {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-ui);
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .expression {
+      font-size: clamp(2rem, 6.8vw, 3.6rem);
+      font-weight: 900;
+      line-height: 1.15;
+      margin: 10px 0 18px;
+      color: var(--text-primary);
+      letter-spacing: 0.01em;
+      word-break: break-word;
+    }
+
+    .hint-box {
+      display: none;
+      margin: 0 auto 14px;
+      max-width: 480px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--accent-blue);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .hint-box.show { display: block; }
+
+    .answer-row {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      gap: 8px;
+      max-width: 460px;
+      margin: 0 auto 12px;
+      flex-wrap: nowrap;
+    }
+
+    .answer-input {
+      flex: 1;
+      min-width: 0;
+      font-family: var(--font-sans);
+      font-size: clamp(1.5rem, 4.8vw, 2.2rem);
+      font-weight: 900;
+      text-align: center;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 2px solid var(--border-ui);
+      min-height: 58px;
+    }
+    .answer-input:focus { border-color: var(--accent-cyan); box-shadow: var(--glow-cyan); outline: none; }
+    .answer-input::placeholder, .text-input::placeholder { color: var(--text-muted); opacity: 1; }
+
+    .action-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .feedback-banner {
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+    .feedback-banner.ok { color: var(--success); }
+    .feedback-banner.bad { color: var(--danger); }
+
+    /* Power-ups Bar */
+    .powerups-bar {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .pu-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border-ui);
+      color: var(--text-primary);
+      font-size: 0.8rem;
+      font-weight: 800;
+      min-height: 44px;
+    }
+    .pu-btn.active { border-color: var(--accent-cyan); box-shadow: var(--glow-cyan); }
+    .pu-count {
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-purple-solid);
+      color: var(--accent-purple-text);
+      font-size: 0.72rem;
+    }
+
+    /* Practice Filter */
+    .practice-bar {
+      display: none;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .practice-bar.show { display: flex; }
+
+    /* Touch Numeric Keypad */
+    .keypad {
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      max-width: 380px;
+      margin: 14px auto 0;
+    }
+    .keypad.show { display: grid; }
+    .kp-key {
+      min-height: 48px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border-ui);
+      color: var(--text-primary);
+      font-size: 1.2rem;
+      font-weight: 800;
+      touch-action: manipulation;
+    }
+    .kp-key:active { transform: scale(0.95); }
+    .kp-key.kp-ok { background: var(--accent-cyan); color: var(--accent-cyan-text); border-color: transparent; }
+    .kp-key.kp-del { background: var(--bg-surface); }
+
+    @media (hover: none) and (pointer: coarse) {
+      .keypad.auto-mode { display: grid; }
+    }
+
+    /* Floating Popups */
+    .float-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 940;
+      overflow: hidden;
+    }
+    .float-pop {
+      position: absolute;
+      left: 50%;
+      top: 38%;
+      transform: translate(-50%, 0);
+      font-weight: 900;
+      font-size: 1.45rem;
+      white-space: nowrap;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+      animation: floatUp 950ms var(--ease-out) forwards;
+    }
+    .float-pop.big { font-size: 2rem; }
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.8); }
+      18% { opacity: 1; transform: translate(-50%, -18px) scale(1.1); }
+      100% { opacity: 0; transform: translate(-50%, -95px) scale(1); }
+    }
+
+    /* STATS & LEADERBOARD */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+    }
+    .kpi-val { font-size: 1.45rem; font-weight: 900; color: var(--accent-cyan); }
+    .kpi-lbl { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .chart-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .chart-title { margin: 0; font-size: 0.96rem; font-weight: 800; }
+
+    .lb-table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    th { color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    tr.active-row td { background: var(--bg-elevated); font-weight: 700; }
+
+    /* ACHIEVEMENTS */
+    .ach-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .ach-card {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-subtle);
+    }
+    .ach-card.unlocked {
+      border-color: var(--accent-cyan);
+      box-shadow: var(--glow-cyan);
+    }
+    .ach-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.55rem;
+      flex-shrink: 0;
+      border: 1px solid var(--border-ui);
+    }
+    .ach-card:not(.unlocked) .ach-icon { filter: grayscale(1); opacity: 0.5; }
+    .ach-title { font-weight: 800; font-size: 0.95rem; }
+    .ach-desc { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+    .ach-status { font-size: 0.72rem; font-weight: 800; margin-top: 4px; color: var(--success); }
+    .ach-card:not(.unlocked) .ach-status { color: var(--text-muted); }
+
+    /* SETTINGS */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-label { font-weight: 700; font-size: 0.95rem; }
+    .setting-sub { font-size: 0.78rem; color: var(--text-muted); }
+    select, .text-input {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1.5px solid var(--border-ui);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 1rem;
+      min-height: 44px;
+      font-family: inherit;
+    }
+
+    /* Switch */
+    .switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      min-width: 52px;
+      min-height: 44px;
+      cursor: pointer;
+    }
+    .switch input { position: absolute; opacity: 0; width: 100%; height: 100%; cursor: pointer; margin: 0; }
+    .switch-track {
+      width: 52px;
+      height: 28px;
+      background: var(--bg-elevated);
+      border: 2px solid var(--border-ui);
+      border-radius: var(--radius-pill);
+      position: relative;
+      transition: background var(--transition-fast);
+    }
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--text-primary);
+      transition: transform var(--transition-fast);
+    }
+    .switch input:checked + .switch-track { background: var(--accent-cyan); border-color: transparent; }
+    .switch input:checked + .switch-track::after { transform: translateX(24px); background: var(--accent-cyan-text); }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      backdrop-filter: blur(6px);
+    }
+    .modal-backdrop.open { display: flex; animation: fadeIn 200ms ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 2px solid var(--border-ui);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+      animation: screenIn 240ms var(--ease-out);
+    }
+    .modal-card h3 { margin: 0 0 10px; font-size: 1.4rem; font-weight: 900; }
+
+    .reward-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+      gap: 8px;
+      margin: 14px 0;
+    }
+    .reward-day {
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 6px;
+      text-align: center;
+      font-size: 0.78rem;
+    }
+    .reward-day.today { border-color: var(--accent-cyan); box-shadow: var(--glow-cyan); }
+    .reward-day.claimed { border-color: var(--success); opacity: 0.72; }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .mistake-list {
+      max-height: 180px;
+      overflow-y: auto;
+      margin-top: 10px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      font-size: 0.85rem;
+      text-align: left;
+    }
+    .mistake-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 4px;
+      border-bottom: 1px dashed var(--border-subtle);
+    }
+    .mistake-item:last-child { border-bottom: none; }
+
+    /* Toast */
+    .toast-stack {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top));
+      right: calc(14px + env(safe-area-inset-right));
+      z-index: 980;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: min(340px, calc(100vw - 28px));
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--bg-surface);
+      border: 2px solid var(--accent-cyan);
+      box-shadow: var(--glow-cyan);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-primary);
+      animation: toastIn 280ms var(--ease-out);
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .mystery-box-icon {
+      font-size: 4.5rem;
+      text-align: center;
+      margin: 10px 0;
+      display: block;
+      animation: boxPulse 1.4s ease-in-out infinite alternate;
+    }
+    @keyframes boxPulse { from { transform: scale(1) rotate(-3deg); } to { transform: scale(1.1) rotate(3deg); } }
+
+    .kbd {
+      display: inline-block;
+      padding: 2px 7px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-ui);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    .muted { color: var(--text-muted); }
+    .text-center { text-align: center; }
+    .flex-wrap { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    /* Responsive */
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; }
+      .hud-top { grid-template-columns: 1fr 1fr; }
+      .timer-pill { order: -1; grid-column: 1 / -1; justify-self: center; }
+      .hud-sub { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .answer-row { flex-wrap: wrap; }
+      .answer-input { flex: 1 1 100%; }
+      .mini-stats { grid-template-columns: repeat(3, 1fr); }
+      .result-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      .bg-orb, .bg-glyph, .boss-avatar, .timer-pill.urgent, .mystery-box-icon {
+        animation: none !important;
+      }
+      * { transition-duration: 0.01ms !important; }
+    }
+    body.no-fx .bg-orb, body.no-fx .bg-glyph, body.no-fx .boss-avatar, body.no-fx .mystery-box-icon {
+      animation: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-layer" aria-hidden="true">
+    <div class="bg-orb a"></div>
+    <div class="bg-orb b"></div>
+    <div class="bg-orb c"></div>
+    <span class="bg-glyph" style="top:14%;left:8%;">+</span>
+    <span class="bg-glyph" style="top:68%;left:14%;animation-delay:-4s">÷</span>
+    <span class="bg-glyph" style="top:24%;right:10%;animation-delay:-7s">×</span>
+    <span class="bg-glyph" style="bottom:16%;right:18%;animation-delay:-11s">−</span>
+  </div>
+
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+  <div id="float-layer" class="float-layer" aria-hidden="true"></div>
+  <div id="toast-stack" class="toast-stack" role="status" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <button type="button" class="brand-mini" id="btn-brand-home" aria-label="Về Trang chủ MATHVERSE">
+        <svg width="28" height="28" viewBox="0 0 36 36" aria-hidden="true">
+          <defs>
+            <linearGradient id="mvGradMini" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#22D3EE" />
+              <stop offset="100%" stop-color="#7C3AED" />
+            </linearGradient>
+          </defs>
+          <polygon points="18,2 33,10 33,26 18,34 3,26 3,10" fill="url(#mvGradMini)" />
+          <path d="M10 23V13l8 6 8-6v10" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>MATHVERSE</span>
+      </button>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-sm" id="btn-top-theme" aria-label="Đổi giao diện Sáng hoặc Tối">🌙 Neon</button>
+        <button type="button" class="btn btn-sm" id="btn-top-sound" aria-label="Bật hoặc tắt âm thanh">🔊 SFX</button>
+        <button type="button" class="btn btn-sm" id="btn-top-tutorial" aria-label="Hướng dẫn chơi">❓ Guide</button>
+      </div>
+    </header>
+
+    <div id="storage-warn" class="storage-warn" role="alert">
+      <span>⚠️ Trình duyệt đang chặn hoặc hết dung lượng <strong>localStorage</strong>. Tiến trình chỉ lưu tạm trong phiên này — hãy dùng <strong>Xuất JSON</strong> trong Cài đặt.</span>
+      <button type="button" class="btn btn-sm" id="btn-dismiss-warn">Đã hiểu</button>
+    </div>
+
+    <!-- HOME SCREEN -->
+    <main id="screen-home" class="screen active">
+      <section class="hero">
+        <div class="card card-accent hero-main">
+          <div class="logo-lockup">
+            <svg width="58" height="58" viewBox="0 0 64 64" aria-hidden="true">
+              <defs>
+                <linearGradient id="mvLogoGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#22D3EE" />
+                  <stop offset="55%" stop-color="#7C3AED" />
+                  <stop offset="100%" stop-color="#60A5FA" />
+                </linearGradient>
+              </defs>
+              <polygon points="32,4 58,18 58,46 32,60 6,46 6,18" fill="url(#mvLogoGrad)" />
+              <polygon points="32,10 52,21 52,43 32,54 12,43 12,21" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1.5" />
+              <path d="M18 41V23l14 11 14-11v18" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <div>
+              <h1 class="logo-title">MATHVERSE</h1>
+              <div class="muted" style="font-size:0.78rem;font-weight:800;letter-spacing:0.14em;">THE ULTIMATE MATH CHALLENGE</div>
+            </div>
+          </div>
+          <p class="slogan">Think Fast. Calculate Faster. Become a Math Legend.</p>
+          <div class="hero-cta">
+            <button type="button" class="btn btn-primary btn-lg" id="btn-play-now">▶ PLAY NOW</button>
+            <button type="button" class="btn btn-purple btn-lg" id="btn-quick-daily">📅 Daily Challenge</button>
+          </div>
+          <div class="perk-strip">
+            <button type="button" class="btn btn-sm" id="btn-open-reward">🎁 Daily Reward</button>
+            <button type="button" class="btn btn-sm" id="btn-open-box" style="display:none;">📦 Mystery Box (<span id="home-box-count">0</span>)</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-open-tutorial">📖 Hướng dẫn</button>
+          </div>
+        </div>
+
+        <aside class="card card-accent profile-panel" aria-label="Thống kê người chơi">
+          <div class="profile-row">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div class="avatar-circle" id="home-avatar">P</div>
+              <div>
+                <div style="font-weight:900;font-size:1.1rem;" id="home-player-name">Player 1</div>
+                <span class="rank-badge" id="home-rank-badge">Lv.1 · Rookie</span>
+              </div>
+            </div>
+            <button type="button" class="btn btn-sm" id="btn-switch-profile">👤 Hồ sơ</button>
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:700;margin-bottom:6px;">
+              <span class="tabular" id="home-xp-label">0 XP</span>
+              <span class="muted tabular" id="home-xp-next">Tiếp: 500 XP</span>
+            </div>
+            <div class="xp-track" role="progressbar" aria-label="Tiến trình XP">
+              <div class="xp-fill" id="home-xp-fill"></div>
+            </div>
+          </div>
+
+          <div class="mini-stats">
+            <div class="mini-stat">
+              <div class="mini-stat-val tabular" id="home-streak">0 🔥</div>
+              <div class="mini-stat-lbl">Chuỗi ngày</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-val tabular" id="home-best-score">0</div>
+              <div class="mini-stat-lbl">Kỷ lục điểm</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-val tabular" id="home-acc">0%</div>
+              <div class="mini-stat-lbl">Chính xác</div>
+            </div>
+          </div>
+
+          <div class="flex-wrap" style="justify-content:space-between;font-size:0.8rem;">
+            <span class="muted">🧊 Freeze: <strong class="tabular" id="home-freezes">1</strong>/2</span>
+            <span class="muted">🏆 Đã mở: <strong class="tabular" id="home-ach-count">0/16</strong></span>
+          </div>
+        </aside>
+      </section>
+
+      <nav class="nav-grid" aria-label="Menu chính">
+        <button type="button" class="nav-tile" id="nav-modes">
+          <span class="nav-tile-icon">🎮</span>
+          <span class="nav-tile-title">GAME MODES</span>
+          <span class="nav-tile-sub">8 chế độ thử thách</span>
+        </button>
+        <button type="button" class="nav-tile" id="nav-leaderboard">
+          <span class="nav-tile-icon">📊</span>
+          <span class="nav-tile-title">LEADERBOARD</span>
+          <span class="nav-tile-sub">Hồ sơ & biểu đồ SVG</span>
+        </button>
+        <button type="button" class="nav-tile" id="nav-achievements">
+          <span class="nav-tile-icon">🏅</span>
+          <span class="nav-tile-title">ACHIEVEMENTS</span>
+          <span class="nav-tile-sub">12 chuẩn + 4 ẩn</span>
+        </button>
+        <button type="button" class="nav-tile" id="nav-settings">
+          <span class="nav-tile-icon">⚙️</span>
+          <span class="nav-tile-title">SETTINGS</span>
+          <span class="nav-tile-sub">Theme, SFX & JSON</span>
+        </button>
+      </nav>
+    </main>
+
+    <!-- GAME MODES SCREEN -->
+    <section id="screen-modes" class="screen" aria-label="Chọn chế độ chơi">
+      <div class="section-head">
+        <h2>🎮 Chọn Chế Độ Chơi</h2>
+        <button type="button" class="btn btn-sm" data-goto="home">← Trang chủ</button>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;padding:14px 18px;">
+        <div style="font-size:0.8rem;font-weight:800;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.06em;">Mức độ khó mặc định cho lượt chơi</div>
+        <div class="diff-bar" id="mode-diff-bar" style="margin-bottom:0;"></div>
+      </div>
+
+      <div class="modes-grid" id="modes-grid"></div>
+
+      <div id="boss-picker" class="card boss-picker">
+        <div class="section-head" style="margin-bottom:12px;">
+          <h3 style="margin:0;font-size:1.2rem;">🐉 Chọn Boss Toán Học (5 Tầng)</h3>
+          <button type="button" class="btn btn-sm" id="btn-close-boss-picker">Đóng</button>
+        </div>
+        <div class="boss-grid" id="boss-grid"></div>
+      </div>
+    </section>
+
+    <!-- GAMEPLAY SCREEN -->
+    <section id="screen-game" class="screen" aria-label="Màn hình chơi game">
+      <div class="hud-top">
+        <div class="hud-left">
+          <span class="hud-badge" id="hud-mode">CLASSIC</span>
+          <span class="hud-badge" id="hud-lives">❤️❤️❤️</span>
+        </div>
+        <div class="timer-pill tabular" id="hud-timer">--:--</div>
+        <div class="hud-right">
+          <button type="button" class="btn btn-icon" id="btn-game-pause" aria-label="Tạm dừng">⏸</button>
+          <button type="button" class="btn btn-icon" id="btn-game-restart" aria-label="Chơi lại nhanh">↻</button>
+          <button type="button" class="btn btn-icon" id="btn-game-exit" aria-label="Thoát về chọn chế độ">✕</button>
+        </div>
+      </div>
+
+      <div class="hud-sub">
+        <div class="hud-stat">
+          <div class="hud-stat-val tabular" id="hud-score">0</div>
+          <div class="hud-stat-lbl">Điểm</div>
+        </div>
+        <div class="hud-stat">
+          <div class="hud-stat-val tabular" id="hud-combo">0x</div>
+          <div class="hud-stat-lbl">Combo</div>
+        </div>
+        <div class="hud-stat">
+          <div class="hud-stat-val tabular" id="hud-qprogress">0/0</div>
+          <div class="hud-stat-lbl">Tiến độ</div>
+        </div>
+        <div class="hud-stat">
+          <div class="hud-stat-val tabular" id="hud-level">L1</div>
+          <div class="hud-stat-lbl">Độ khó</div>
+        </div>
+      </div>
+
+      <div class="combo-meter" role="progressbar" aria-label="Thanh năng lượng combo">
+        <div class="combo-fill" id="combo-fill"></div>
+      </div>
+      <div class="q-progress" aria-hidden="true">
+        <div class="q-progress-fill" id="q-progress-fill"></div>
+      </div>
+
+      <div class="boss-arena" id="boss-arena">
+        <div class="boss-avatar" id="boss-avatar"></div>
+        <div class="boss-bars">
+          <div class="bar-row">
+            <span id="boss-name">Additron Mk-I</span>
+            <span class="tabular" id="boss-hp-text">1000 / 1000 HP</span>
+          </div>
+          <div class="hp-track"><div class="hp-fill" id="boss-hp-fill" style="width:100%"></div></div>
+          <div class="bar-row">
+            <span>Năng lượng của bạn</span>
+            <span class="tabular" id="player-en-text">100 / 100</span>
+          </div>
+          <div class="hp-track"><div class="en-fill" id="player-en-fill" style="width:100%"></div></div>
+        </div>
+      </div>
+
+      <div class="event-banner" id="event-banner" role="status">⚡ RANDOM EVENT</div>
+
+      <div class="card card-accent arena-card" id="arena-card">
+        <div class="practice-bar" id="practice-bar" role="group" aria-label="Bộ lọc phép toán luyện tập">
+          <button type="button" class="pill active" data-op="all">Tất cả</button>
+          <button type="button" class="pill" data-op="+">+</button>
+          <button type="button" class="pill" data-op="-">−</button>
+          <button type="button" class="pill" data-op="*">×</button>
+          <button type="button" class="pill" data-op="/">÷</button>
+        </div>
+
+        <div class="q-tags">
+          <span class="tag" id="q-tag-mode">CLASSIC</span>
+          <span class="tag" id="q-tag-diff">BEGINNER</span>
+          <span class="tag" id="q-tag-bonus" style="display:none;border-color:var(--warning);color:var(--warning);">2× XP</span>
+        </div>
+
+        <div class="expression tabular" id="q-expression" aria-live="polite">12 + 7 = ?</div>
+
+        <div class="hint-box" id="hint-box"></div>
+
+        <div class="answer-row">
+          <button type="button" class="btn btn-icon" id="btn-toggle-sign" aria-label="Đổi dấu âm dương" title="Đổi dấu âm/dương (±)">±</button>
+          <input type="text" id="answer-input" class="answer-input tabular" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Nhập đáp án..." aria-label="Ô nhập đáp án toán học" />
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="btn btn-primary btn-lg" id="btn-submit">✓ SUBMIT</button>
+          <button type="button" class="btn btn-ghost" id="btn-skip">⏭ SKIP</button>
+        </div>
+
+        <div class="feedback-banner" id="feedback-banner" role="status" aria-live="assertive"></div>
+
+        <div class="powerups-bar" aria-label="Power-ups">
+          <button type="button" class="pu-btn" id="pu-freeze" title="Phím Q: Đóng băng thời gian 8 giây">❄ Freeze <span class="pu-count tabular" id="pu-freeze-cnt">0</span></button>
+          <button type="button" class="pu-btn" id="pu-double" title="Phím W: Nhân đôi XP 3 câu đúng kế">⚡ 2× XP <span class="pu-count tabular" id="pu-double-cnt">0</span></button>
+          <button type="button" class="pu-btn" id="pu-shield" title="Phím E: Cơ hội trả lời lại nếu sai">↺ Shield <span class="pu-count tabular" id="pu-shield-cnt">0</span></button>
+          <button type="button" class="pu-btn" id="pu-hint" title="Phím H: Gợi ý khoảng đáp án">💡 Hint <span class="pu-count tabular" id="pu-hint-cnt">0</span></button>
+        </div>
+
+        <div class="keypad auto-mode" id="keypad" role="group" aria-label="Bàn phím số cảm ứng">
+          <button type="button" class="kp-key" data-kp="7">7</button>
+          <button type="button" class="kp-key" data-kp="8">8</button>
+          <button type="button" class="kp-key" data-kp="9">9</button>
+          <button type="button" class="kp-key kp-del" data-kp="del" aria-label="Xóa một ký tự">⌫</button>
+          <button type="button" class="kp-key" data-kp="4">4</button>
+          <button type="button" class="kp-key" data-kp="5">5</button>
+          <button type="button" class="kp-key" data-kp="6">6</button>
+          <button type="button" class="kp-key" data-kp="-" aria-label="Dấu trừ âm">−</button>
+          <button type="button" class="kp-key" data-kp="1">1</button>
+          <button type="button" class="kp-key" data-kp="2">2</button>
+          <button type="button" class="kp-key" data-kp="3">3</button>
+          <button type="button" class="kp-key" data-kp="." aria-label="Dấu chấm thập phân">.</button>
+          <button type="button" class="kp-key" data-kp="clr" aria-label="Xóa toàn bộ">C</button>
+          <button type="button" class="kp-key" data-kp="0">0</button>
+          <button type="button" class="kp-key kp-ok" data-kp="ok" style="grid-column:span 2;">OK ↵</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEADERBOARD & STATISTICS SCREEN -->
+    <section id="screen-stats" class="screen" aria-label="Bảng xếp hạng cục bộ và thống kê">
+      <div class="section-head">
+        <h2>📊 Thống kê & Bảng xếp hạng Cục bộ</h2>
+        <button type="button" class="btn btn-sm" data-goto="home">← Trang chủ</button>
+      </div>
+
+      <div class="kpi-grid" id="stats-kpi-grid"></div>
+
+      <div class="charts-grid">
+        <div class="card chart-box">
+          <h3 class="chart-title">Tỷ lệ chính xác tổng</h3>
+          <div id="chart-donut"></div>
+        </div>
+        <div class="card chart-box">
+          <h3 class="chart-title">Chính xác theo phép toán</h3>
+          <div id="chart-ops" style="width:100%;"></div>
+        </div>
+        <div class="card chart-box">
+          <h3 class="chart-title">Điểm 10 lượt gần nhất</h3>
+          <div id="chart-history" style="width:100%;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head" style="margin-bottom:10px;">
+          <div>
+            <h3 style="margin:0;">🏆 Xếp hạng Hồ sơ trên Trình duyệt Này</h3>
+            <div class="muted" style="font-size:0.78rem;">Chỉ lưu cục bộ trên thiết bị (không phải bảng xếp hạng toàn cầu).</div>
+          </div>
+          <div class="flex-wrap">
+            <input type="text" id="new-profile-name" class="text-input" maxlength="20" placeholder="Tên hồ sơ mới..." aria-label="Tên hồ sơ mới" style="max-width:170px;" />
+            <button type="button" class="btn btn-primary btn-sm" id="btn-add-profile">+ Thêm</button>
+          </div>
+        </div>
+        <div class="lb-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Hồ sơ</th>
+                <th>Cấp bậc</th>
+                <th>Tổng XP</th>
+                <th>Kỷ lục</th>
+                <th>Chính xác</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="lb-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACHIEVEMENTS SCREEN -->
+    <section id="screen-achievements" class="screen" aria-label="Thành tựu">
+      <div class="section-head">
+        <div>
+          <h2>🏅 Thành Tựu (<span id="ach-progress-txt" class="tabular">0/16</span>)</h2>
+          <div class="muted" style="font-size:0.85rem;">Gồm 12 thành tựu tiêu chuẩn và 4 thành tựu bí mật chờ khám phá.</div>
+        </div>
+        <button type="button" class="btn btn-sm" data-goto="home">← Trang chủ</button>
+      </div>
+      <div class="ach-grid" id="ach-grid"></div>
+    </section>
+
+    <!-- SETTINGS SCREEN -->
+    <section id="screen-settings" class="screen" aria-label="Cài đặt">
+      <div class="section-head">
+        <h2>⚙️ Cài Đặt Hệ Thống</h2>
+        <button type="button" class="btn btn-sm" data-goto="home">← Trang chủ</button>
+      </div>
+
+      <div class="settings-grid">
+        <div class="card">
+          <h3 style="margin-top:0;">Trải nghiệm & Giao diện</h3>
+          <div class="setting-row">
+            <div><div class="setting-label">Giao diện (Theme)</div><div class="setting-sub">Dark Neon hoặc Light Arcade</div></div>
+            <select id="set-theme" aria-label="Chọn giao diện">
+              <option value="dark">Dark Neon</option>
+              <option value="light">Light Arcade</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label">Âm thanh (Web Audio SFX)</div><div class="setting-sub">Hiệu ứng tổng hợp trực tiếp</div></div>
+            <label class="switch"><input type="checkbox" id="set-sound" aria-label="Bật tắt âm thanh" /><span class="switch-track"></span></label>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label">Âm lượng</div><div class="setting-sub tabular" id="set-vol-label">70%</div></div>
+            <input type="range" id="set-volume" min="0" max="100" step="5" aria-label="Điều chỉnh âm lượng" style="width:130px;min-height:44px;" />
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label">Hiệu ứng hình ảnh & Hạt</div><div class="setting-sub">Confetti, particle & chuyển động</div></div>
+            <label class="switch"><input type="checkbox" id="set-effects" aria-label="Bật tắt hiệu ứng" /><span class="switch-track"></span></label>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label">Bàn phím số trên màn hình</div><div class="setting-sub">Hữu ích trên điện thoại/máy tính bảng</div></div>
+            <select id="set-keypad" aria-label="Hiển thị bàn phím số">
+              <option value="auto">Tự động (Mobile)</option>
+              <option value="show">Luôn hiện</option>
+              <option value="hide">Ẩn</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">Luật chơi & Dữ liệu</h3>
+          <div class="setting-row">
+            <div><div class="setting-label">Độ khó mặc định</div><div class="setting-sub">Áp dụng khi mở màn chọn chế độ</div></div>
+            <select id="set-diff" aria-label="Độ khó mặc định">
+              <option value="1">L1 — Beginner</option>
+              <option value="2">L2 — Easy</option>
+              <option value="3">L3 — Intermediate</option>
+              <option value="4">L4 — Hard</option>
+              <option value="5">L5 — Insane</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label">Số câu Classic Mode</div><div class="setting-sub">0 = Không giới hạn</div></div>
+            <select id="set-classic-count" aria-label="Số câu mỗi lượt Classic">
+              <option value="10">10 câu</option>
+              <option value="15">15 câu</option>
+              <option value="20">20 câu</option>
+              <option value="30">30 câu</option>
+              <option value="0">Không giới hạn</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label">Thời gian Time Attack</div><div class="setting-sub">Đếm ngược theo giây</div></div>
+            <select id="set-ta-sec" aria-label="Thời gian Time Attack">
+              <option value="30">30 giây</option>
+              <option value="60">60 giây</option>
+              <option value="90">90 giây</option>
+              <option value="120">120 giây</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label">Sao lưu dữ liệu (JSON)</div><div class="setting-sub">Chống mất dữ liệu trên Safari/file://</div></div>
+            <div class="flex-wrap">
+              <button type="button" class="btn btn-sm" id="btn-export-json">⬇ Xuất</button>
+              <button type="button" class="btn btn-sm" id="btn-import-json">⬆ Nhập</button>
+              <input type="file" id="import-file-input" accept="application/json" class="sr-only" />
+            </div>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label" style="color:var(--danger);">Xóa toàn bộ dữ liệu</div><div class="setting-sub">Không thể hoàn tác</div></div>
+            <button type="button" class="btn btn-danger btn-sm" id="btn-reset-data">🗑 Reset</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- PAUSE MODAL -->
+  <div class="modal-backdrop" id="modal-pause" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+    <div class="modal-card text-center">
+      <h3 id="pause-title">⏸ Tạm Dừng</h3>
+      <p class="muted">Đồng hồ đã được tạm dừng an toàn.</p>
+      <div class="flex-wrap" style="justify-content:center;margin-top:16px;">
+        <button type="button" class="btn btn-primary btn-lg" id="btn-pause-resume">▶ Tiếp tục</button>
+        <button type="button" class="btn" id="btn-pause-restart">↻ Chơi lại</button>
+        <button type="button" class="btn btn-ghost" id="btn-pause-exit">← Thoát</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT MODAL -->
+  <div class="modal-backdrop" id="modal-result" role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <div class="modal-card text-center">
+      <div id="result-icon" style="font-size:3rem;margin-bottom:6px;">🏆</div>
+      <h3 id="result-title">HOÀN THÀNH!</h3>
+      <div id="result-subtitle" class="muted"></div>
+      <div id="result-record-badge" style="display:none;margin:8px auto;" class="rank-badge">🌟 KỶ LỤC CÁ NHÂN MỚI!</div>
+      <div class="result-grid" id="result-grid"></div>
+      <div id="result-mistakes-wrap" style="display:none;">
+        <div style="font-size:0.82rem;font-weight:800;text-align:left;color:var(--text-secondary);">Ôn lại câu sai:</div>
+        <div class="mistake-list" id="result-mistakes"></div>
+      </div>
+      <div class="flex-wrap" style="justify-content:center;margin-top:16px;">
+        <button type="button" class="btn btn-primary" id="btn-res-again">↻ Chơi lại</button>
+        <button type="button" class="btn btn-purple" id="btn-res-box" style="display:none;">📦 Mở Hộp Bí Ẩn</button>
+        <button type="button" class="btn" id="btn-res-modes">🎮 Chế độ</button>
+        <button type="button" class="btn btn-ghost" id="btn-res-home">🏠 Trang chủ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAILY REWARD MODAL -->
+  <div class="modal-backdrop" id="modal-reward" role="dialog" aria-modal="true" aria-labelledby="reward-title">
+    <div class="modal-card text-center">
+      <h3 id="reward-title">🎁 Điểm Danh Hằng Ngày</h3>
+      <p class="muted" style="font-size:0.9rem;">Chuỗi ngày hiện tại: <strong id="reward-streak-txt">0</strong> · Streak Freeze: <strong id="reward-freeze-txt">0</strong>/2</p>
+      <div class="reward-grid" id="reward-grid"></div>
+      <div class="flex-wrap" style="justify-content:center;">
+        <button type="button" class="btn btn-primary" id="btn-claim-reward">✨ Nhận thưởng hôm nay</button>
+        <button type="button" class="btn btn-ghost" data-close-modal="modal-reward">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MYSTERY BOX MODAL -->
+  <div class="modal-backdrop" id="modal-box" role="dialog" aria-modal="true" aria-labelledby="box-title">
+    <div class="modal-card text-center">
+      <h3 id="box-title">📦 Mystery Box</h3>
+      <span class="mystery-box-icon" id="box-icon">🎁</span>
+      <div id="box-result-txt" style="font-size:1.15rem;font-weight:900;min-height:28px;margin-bottom:8px;">Nhấn mở để nhận phần thưởng ngẫu nhiên!</div>
+      <div class="muted" style="font-size:0.8rem;margin-bottom:14px;">Còn lại: <strong id="box-left-txt" class="tabular">0</strong> hộp</div>
+      <div class="flex-wrap" style="justify-content:center;">
+        <button type="button" class="btn btn-purple btn-lg" id="btn-trigger-box">✨ Mở Hộp</button>
+        <button type="button" class="btn btn-ghost" data-close-modal="modal-box">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TUTORIAL MODAL -->
+  <div class="modal-backdrop" id="modal-tutorial" role="dialog" aria-modal="true" aria-labelledby="tut-title">
+    <div class="modal-card">
+      <h3 id="tut-title">📖 Hướng Dẫn Nhanh</h3>
+      <p style="line-height:1.55;font-size:0.92rem;color:var(--text-secondary);">
+        1. Chọn một trong <strong>8 chế độ</strong> và độ khó phù hợp (L1–L5).<br/>
+        2. Nhập đáp án bằng bàn phím thật hoặc bàn phím số cảm ứng; hỗ trợ số âm (<span class="kbd">-</span> hoặc nút <strong>±</strong>) và thập phân (<span class="kbd">.</span> hoặc <span class="kbd">,</span>).<br/>
+        3. Trả lời nhanh & liên tiếp để tăng <strong>Combo 3/5/8/10+</strong>, tích XP thăng 8 cấp bậc và mở 16 thành tựu.<br/>
+        4. Vào <strong>Cài đặt → Xuất JSON</strong> định kỳ nếu bạn mở game bằng tệp <code>file://</code> hoặc Safari.
+      </p>
+      <div style="background:var(--bg-elevated);padding:12px;border-radius:var(--radius-sm);font-size:0.85rem;line-height:1.8;">
+        <div><span class="kbd">Enter</span> Gửi đáp án</div>
+        <div><span class="kbd">Q</span> Time Freeze · <span class="kbd">W</span> Double XP · <span class="kbd">E</span> Shield · <span class="kbd">H</span> Hint</div>
+        <div><span class="kbd">Esc</span> Tạm dừng trận đấu</div>
+      </div>
+      <div class="flex-wrap" style="justify-content:flex-end;margin-top:16px;">
+        <button type="button" class="btn btn-primary" data-close-modal="modal-tutorial">Sẵn sàng!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRM MODAL -->
+  <div class="modal-backdrop" id="modal-confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card text-center">
+      <h3 id="confirm-title">Xác nhận</h3>
+      <p id="confirm-msg" class="muted"></p>
+      <div class="flex-wrap" style="justify-content:center;margin-top:14px;">
+        <button type="button" class="btn btn-danger" id="btn-confirm-yes">Xác nhận</button>
+        <button type="button" class="btn btn-ghost" id="btn-confirm-no">Hủy</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    /* ==================== CONSTANTS ==================== */
+    const SCHEMA_VERSION = 1;
+    const STORE_KEY = "mathverse_v1_state";
+    const MAX_PROFILES = 12;
+
+    const LEVELS = [
+      { level: 1, name: "Rookie", xp: 0 },
+      { level: 2, name: "Apprentice", xp: 500 },
+      { level: 3, name: "Calculator", xp: 1500 },
+      { level: 4, name: "Math Explorer", xp: 3200 },
+      { level: 5, name: "Math Master", xp: 5800 },
+      { level: 6, name: "Genius", xp: 9500 },
+      { level: 7, name: "Math Legend", xp: 14500 },
+      { level: 8, name: "Math God", xp: 21500 }
+    ];
+
+    const DIFF_INFO = [
+      { id: 1, name: "BEGINNER", label: "L1 Beginner", mult: 1.0, desc: "Cộng trừ dương & bảng nhân chia nhỏ" },
+      { id: 2, name: "EASY", label: "L2 Easy", mult: 1.15, desc: "Số hai chữ số & nhân chia mở rộng" },
+      { id: 3, name: "INTERMEDIATE", label: "L3 Intermediate", mult: 1.3, desc: "Số âm & phép chia thập phân cơ bản" },
+      { id: 4, name: "HARD", label: "L4 Hard", mult: 1.5, desc: "Nhiều bước có ngoặc & thứ tự phép tính" },
+      { id: 5, name: "INSANE", label: "L5 Insane", mult: 1.8, desc: "Phức hợp số lớn, âm & thập phân hữu hạn" }
+    ];
+
+    const BOSSES = [
+      { tier: 1, name: "Additron Mk-I", hp: 1000, hit: 20, mult: 1.0, diff: 1, color: "#22D3EE", shape: "hex" },
+      { tier: 2, name: "Subtra-Wraith", hp: 1800, hit: 25, mult: 1.2, diff: 2, color: "#60A5FA", shape: "diamond" },
+      { tier: 3, name: "Multi-Hydra", hp: 2800, hit: 25, mult: 1.4, diff: 3, color: "#A78BFA", shape: "tri" },
+      { tier: 4, name: "Divisor Prime", hp: 4200, hit: 30, mult: 1.6, diff: 4, color: "#FBBF24", shape: "oct" },
+      { tier: 5, name: "Chrono-Euler", hp: 6000, hit: 35, mult: 2.0, diff: 5, color: "#FB7185", shape: "star" }
+    ];
+
+    const MODES = [
+      { id: "classic", num: "MODE 01", title: "CLASSIC MODE", icon: "🎯", desc: "Trả lời theo số câu tùy chọn hoặc vô hạn, tính điểm chính xác.", meta: "Skip ON · Theo cấu hình" },
+      { id: "timeAttack", num: "MODE 02", title: "TIME ATTACK", icon: "⏱", desc: "Chạy đua với đồng hồ đếm ngược 30/60/90/120 giây, càng nhanh càng cao.", meta: "Hiệu ứng khẩn cấp 10s cuối" },
+      { id: "survival", num: "MODE 03", title: "SURVIVAL", icon: "❤️", desc: "Chỉ 3 mạng. Mỗi câu sai mất 1 mạng, giữ chuỗi combo để bùng nổ điểm.", meta: "3 mạng · Kết thúc khi hết mạng" },
+      { id: "speedDemon", num: "MODE 04", title: "SPEED DEMON", icon: "⚡", desc: "Áp lực từng câu: giới hạn giảm từ 10s xuống sàn 3.5s, thưởng tốc độ lớn.", meta: "3 lá chắn · Phản xạ tối đa" },
+      { id: "boss", num: "MODE 05", title: "BOSS BATTLE", icon: "🐉", desc: "Chinh phục 5 Boss toán học có thanh HP, sát thương theo tốc độ & combo.", meta: "5 tầng Boss · Rương thưởng lớn" },
+      { id: "daily", num: "MODE 06", title: "DAILY CHALLENGE", icon: "📅", desc: "Đề cố định theo ngày (PRNG xác định). Mục tiêu 12 câu, ≥80% chính xác.", meta: "+600 XP + Mystery Box (1 lần/ngày)" },
+      { id: "endless", num: "MODE 07", title: "ENDLESS MODE", icon: "♾", desc: "Không giới hạn câu hỏi, tự tăng độ khó L1→L5 sau mỗi 5 câu đúng.", meta: "3 mạng · Lưu kỷ lục cá nhân" },
+      { id: "practice", num: "MODE 08", title: "PRACTICE MODE", icon: "🧘", desc: "Luyện tập không áp lực thời gian, lọc từng phép toán (+ − × ÷).", meta: "Không trừ mạng · Học chủ động" }
+    ];
+
+    const ACHIEVEMENTS = [
+      { id: "first_blood", icon: "🎯", title: "First Blood", desc: "Trả lời đúng câu đầu tiên.", secret: false, check: (p) => p.totalCorrect >= 1 },
+      { id: "speedster", icon: "⚡", title: "Speedster", desc: "Đạt chuỗi 5 câu đúng liên tiếp.", secret: false, check: (p) => p.bestCombo >= 5 },
+      { id: "unstoppable", icon: "🔥", title: "Unstoppable", desc: "Đạt combo 10 liên tiếp.", secret: false, check: (p) => p.bestCombo >= 10 },
+      { id: "survivor", icon: "🛡", title: "Survivor", desc: "Sống sót qua 30 câu trong 1 lượt Survival.", secret: false, check: (p, ctx) => ctx && ctx.mode === "survival" && ctx.answered >= 30 && (!ctx.ended || (ctx.lives || 0) > 0) },
+      { id: "boss_slayer", icon: "⚔", title: "Boss Slayer", desc: "Đánh bại bất kỳ Boss nào.", secret: false, check: (p) => p.bossesDefeated >= 1 },
+      { id: "perfect_run", icon: "💎", title: "Perfect Run", desc: "Hoàn thành lượt ≥10 câu không sai câu nào.", secret: false, check: (p, ctx) => ctx && ctx.ended && ctx.correct >= 10 && ctx.wrong === 0 && ctx.skipped === 0 },
+      { id: "math_addict", icon: "🧠", title: "Math Addict", desc: "Hoàn thành tổng cộng 100 câu hỏi.", secret: false, check: (p) => p.totalAnswered >= 100 },
+      { id: "division_master", icon: "➗", title: "Division Master", desc: "Trả lời đúng 50 câu có phép chia.", secret: false, check: (p) => p.divisionCorrect >= 50 },
+      { id: "night_owl", icon: "🦉", title: "Night Owl", desc: "Chơi game trong khung 21:00–04:59.", secret: false, check: () => { const hr = new Date().getHours(); return hr >= 21 || hr < 5; } },
+      { id: "daily_champion", icon: "📅", title: "Daily Champion", desc: "Hoàn thành mục tiêu Daily Challenge.", secret: false, check: (p) => p.dailyChallengeCompletedCount >= 1 },
+      { id: "millionaire_mind", icon: "👑", title: "Millionaire Mind", desc: "Tích lũy 10.000 XP.", secret: false, check: (p) => p.xp >= 10000 },
+      { id: "legend", icon: "🌌", title: "Legend", desc: "Đạt cấp bậc cao nhất: Math God (Lv.8).", secret: false, check: (p) => getLevelInfo(p.xp).level >= 8 },
+      { id: "sec_flash", icon: "💨", title: "Sub-Second Flash", desc: "Trả lời đúng 1 câu trong dưới 1.5 giây.", secret: true, check: (p, ctx) => ctx && ctx.fastHit === true },
+      { id: "sec_flawless_boss", icon: "👑", title: "Untouchable Slayer", desc: "Hạ Boss khi vẫn còn nguyên 100 năng lượng.", secret: true, check: (p, ctx) => ctx && ctx.mode === "boss" && ctx.victory && ctx.playerEnergy === 100 },
+      { id: "sec_negative", icon: "❄", title: "Negative Native", desc: "Trả lời đúng 15 câu có kết quả âm.", secret: true, check: (p) => p.negativeCorrect >= 15 },
+      { id: "sec_collector", icon: "📦", title: "Treasure Hunter", desc: "Mở tổng cộng 3 Mystery Box.", secret: true, check: (p) => p.mysteryBoxesOpened >= 3 }
+    ];
+
+    const DAILY_REWARDS = [
+      { day: 1, label: "+100 XP", apply: (p) => { addXpToProfile(p, 100); } },
+      { day: 2, label: "+150 XP & Hint", apply: (p) => { addXpToProfile(p, 150); p.powerups.hint += 1; } },
+      { day: 3, label: "+200 XP & Freeze", apply: (p) => { addXpToProfile(p, 200); p.powerups.freeze += 1; } },
+      { day: 4, label: "+250 XP & 2×XP", apply: (p) => { addXpToProfile(p, 250); p.powerups.doubleXp += 1; } },
+      { day: 5, label: "+300 XP & Shield", apply: (p) => { addXpToProfile(p, 300); p.powerups.shield += 1; } },
+      { day: 6, label: "+400 XP & Box", apply: (p) => { addXpToProfile(p, 400); p.mysteryBoxesAvailable += 1; } },
+      { day: 7, label: "+600 XP & Freeze", apply: (p) => { addXpToProfile(p, 600); p.streakFreezes = Math.min(2, p.streakFreezes + 1); } }
+    ];
+
+    const MYSTERY_LOOT = [
+      { label: "XP Shard (+150 XP)", p: 0.35, apply: (p) => addXpToProfile(p, 150) },
+      { label: "XP Surge (+350 XP)", p: 0.15, apply: (p) => addXpToProfile(p, 350) },
+      { label: "Time Freeze (+1)", p: 0.15, apply: (p) => { p.powerups.freeze += 1; } },
+      { label: "Double XP (+1)", p: 0.12, apply: (p) => { p.powerups.doubleXp += 1; } },
+      { label: "Second Chance (+1)", p: 0.10, apply: (p) => { p.powerups.shield += 1; } },
+      { label: "Hint Token (+1)", p: 0.10, apply: (p) => { p.powerups.hint += 1; } },
+      { label: "JACKPOT (+1.000 XP)", p: 0.03, apply: (p) => addXpToProfile(p, 1000) }
+    ];
+
+    /* ==================== SAFE DOM HELPERS ==================== */
+    function $(id) { return document.getElementById(id); }
+
+    function clearEl(el) {
+      while (el && el.firstChild) el.removeChild(el.firstChild);
+    }
+
+    function h(tag, attrs, ...children) {
+      const node = document.createElement(tag);
+      if (attrs) {
+        for (const [k, v] of Object.entries(attrs)) {
+          if (v === null || v === undefined || v === false) continue;
+          if (k === "className") node.className = v;
+          else if (k === "style" && typeof v === "object") Object.assign(node.style, v);
+          else if (k === "dataset" && typeof v === "object") {
+            for (const [dk, dv] of Object.entries(v)) node.dataset[dk] = String(dv);
+          } else if (k.startsWith("on") && typeof v === "function") {
+            node.addEventListener(k.slice(2).toLowerCase(), v);
+          } else if (v === true) node.setAttribute(k, "");
+          else node.setAttribute(k, String(v));
+        }
+      }
+      for (const ch of children.flat()) {
+        if (ch === null || ch === undefined || ch === false) continue;
+        node.appendChild(typeof ch === "string" || typeof ch === "number" ? document.createTextNode(String(ch)) : ch);
+      }
+      return node;
+    }
+
+    function svgEl(tag, attrs, ...children) {
+      const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      if (attrs) {
+        for (const [k, v] of Object.entries(attrs)) {
+          if (v !== null && v !== undefined) node.setAttribute(k, String(v));
+        }
+      }
+      for (const ch of children.flat()) {
+        if (ch === null || ch === undefined) continue;
+        node.appendChild(typeof ch === "string" || typeof ch === "number" ? document.createTextNode(String(ch)) : ch);
+      }
+      return node;
+    }
+
+    function todayKey() {
+      const d = new Date();
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+
+    function dayDiff(olderKey, newerKey) {
+      if (!olderKey || !newerKey) return 9999;
+      const a = olderKey.split("-").map(Number);
+      const b = newerKey.split("-").map(Number);
+      const utca = Date.UTC(a[0], a[1] - 1, a[2]);
+      const utcb = Date.UTC(b[0], b[1] - 1, b[2]);
+      return Math.round((utcb - utca) / 86400000);
+    }
+
+    function getLevelInfo(xp) {
+      let cur = LEVELS[0];
+      for (const lv of LEVELS) {
+        if (xp >= lv.xp) cur = lv;
+      }
+      const next = LEVELS.find((l) => l.level === cur.level + 1) || null;
+      const pct = next ? Math.min(100, Math.max(0, ((xp - cur.xp) / (next.xp - cur.xp)) * 100)) : 100;
+      return { level: cur.level, name: cur.name, baseXp: cur.xp, nextXp: next ? next.xp : null, pct };
+    }
+
+    function fmtNum(n) {
+      return Math.round(n).toLocaleString("vi-VN");
+    }
+
+    function toggleInputSign(inp) {
+      if (inp.value.startsWith("-")) inp.value = inp.value.slice(1);
+      else if (inp.value.startsWith("+")) inp.value = "-" + inp.value.slice(1);
+      else inp.value = "-" + inp.value;
+    }
+
+    /* ==================== STORAGE MANAGER ==================== */
+    function storageAvailable(type) {
+      let storage;
+      try {
+        storage = window[type];
+        const x = "__storage_test__";
+        storage.setItem(x, x);
+        storage.removeItem(x);
+        return true;
+      } catch (e) {
+        return (
+          e instanceof DOMException &&
+          e.name === "QuotaExceededError" &&
+          storage &&
+          storage.length !== 0
+        );
+      }
+    }
+
+    function createDefaultProfile(name, id) {
+      return {
+        id: id || ("p_" + Date.now().toString(36) + "_" + Math.floor(Math.random() * 9999)),
+        name: String(name || "Player 1").trim().slice(0, 20) || "Player 1",
+        createdAt: Date.now(),
+        xp: 0,
+        totalAnswered: 0,
+        totalCorrect: 0,
+        totalWrong: 0,
+        totalSkipped: 0,
+        bestScore: 0,
+        bestCombo: 0,
+        endlessBest: 0,
+        endlessMaxLevel: 1,
+        playTimeSec: 0,
+        wins: 0,
+        bossesDefeated: 0,
+        bossCleared: {},
+        divisionCorrect: 0,
+        negativeCorrect: 0,
+        opStats: { "+": { c: 0, w: 0 }, "-": { c: 0, w: 0 }, "*": { c: 0, w: 0 }, "/": { c: 0, w: 0 } },
+        streak: 0,
+        lastPlayDate: null,
+        streakFreezes: 1,
+        dailyRewardDay: 0,
+        dailyRewardLastDate: null,
+        dailyChallengeLastDate: null,
+        dailyChallengeCompletedCount: 0,
+        powerups: { freeze: 2, doubleXp: 1, shield: 1, hint: 2 },
+        mysteryBoxesAvailable: 0,
+        mysteryBoxesOpened: 0,
+        unlockedAchievements: {},
+        recentSessions: [],
+        tutorialSeen: false
+      };
+    }
+
+    function createDefaultState() {
+      const def = createDefaultProfile("Player 1", "p_default");
+      return {
+        version: SCHEMA_VERSION,
+        activeProfileId: def.id,
+        settings: {
+          sound: true,
+          volume: 0.7,
+          effects: true,
+          difficulty: 2,
+          classicCount: 15,
+          timeAttackSec: 60,
+          theme: "dark",
+          keypadMode: "auto"
+        },
+        profiles: { [def.id]: def }
+      };
+    }
+
+    function numOr(v, fallback, min, max) {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return fallback;
+      let r = n;
+      if (min !== undefined && r < min) r = min;
+      if (max !== undefined && r > max) r = max;
+      return r;
+    }
+
+    function sanitizeProfile(raw, id) {
+      const base = createDefaultProfile(raw && raw.name, id);
+      if (!raw || typeof raw !== "object") return base;
+      base.xp = Math.floor(numOr(raw.xp, 0, 0, 1e9));
+      base.totalAnswered = Math.floor(numOr(raw.totalAnswered, 0, 0, 1e8));
+      base.totalCorrect = Math.floor(numOr(raw.totalCorrect, 0, 0, 1e8));
+      base.totalWrong = Math.floor(numOr(raw.totalWrong, 0, 0, 1e8));
+      base.totalSkipped = Math.floor(numOr(raw.totalSkipped, 0, 0, 1e8));
+      base.bestScore = Math.floor(numOr(raw.bestScore, 0, 0, 1e9));
+      base.bestCombo = Math.floor(numOr(raw.bestCombo, 0, 0, 1e6));
+      base.endlessBest = Math.floor(numOr(raw.endlessBest, 0, 0, 1e9));
+      base.endlessMaxLevel = Math.floor(numOr(raw.endlessMaxLevel, 1, 1, 5));
+      base.playTimeSec = Math.floor(numOr(raw.playTimeSec, 0, 0, 1e9));
+      base.wins = Math.floor(numOr(raw.wins, 0, 0, 1e7));
+      base.bossesDefeated = Math.floor(numOr(raw.bossesDefeated, 0, 0, 1e7));
+      base.divisionCorrect = Math.floor(numOr(raw.divisionCorrect, 0, 0, 1e8));
+      base.negativeCorrect = Math.floor(numOr(raw.negativeCorrect, 0, 0, 1e8));
+      base.streak = Math.floor(numOr(raw.streak, 0, 0, 1e5));
+      base.streakFreezes = Math.floor(numOr(raw.streakFreezes, 1, 0, 2));
+      base.dailyRewardDay = Math.floor(numOr(raw.dailyRewardDay, 0, 0, 6));
+      base.dailyRewardLastDate = typeof raw.dailyRewardLastDate === "string" ? raw.dailyRewardLastDate.slice(0, 10) : null;
+      base.lastPlayDate = typeof raw.lastPlayDate === "string" ? raw.lastPlayDate.slice(0, 10) : null;
+      base.dailyChallengeLastDate = typeof raw.dailyChallengeLastDate === "string" ? raw.dailyChallengeLastDate.slice(0, 10) : null;
+      base.dailyChallengeCompletedCount = Math.floor(numOr(raw.dailyChallengeCompletedCount, 0, 0, 1e6));
+      base.mysteryBoxesAvailable = Math.floor(numOr(raw.mysteryBoxesAvailable, 0, 0, 999));
+      base.mysteryBoxesOpened = Math.floor(numOr(raw.mysteryBoxesOpened, 0, 0, 1e6));
+      base.tutorialSeen = Boolean(raw.tutorialSeen);
+      if (raw.bossCleared && typeof raw.bossCleared === "object") {
+        for (const k of ["1", "2", "3", "4", "5"]) if (raw.bossCleared[k]) base.bossCleared[k] = true;
+      }
+      if (raw.powerups && typeof raw.powerups === "object") {
+        base.powerups.freeze = Math.floor(numOr(raw.powerups.freeze, 2, 0, 99));
+        base.powerups.doubleXp = Math.floor(numOr(raw.powerups.doubleXp, 1, 0, 99));
+        base.powerups.shield = Math.floor(numOr(raw.powerups.shield, 1, 0, 99));
+        base.powerups.hint = Math.floor(numOr(raw.powerups.hint, 2, 0, 99));
+      }
+      if (raw.opStats && typeof raw.opStats === "object") {
+        for (const op of ["+", "-", "*", "/"]) {
+          const entry = raw.opStats[op];
+          if (entry && typeof entry === "object") {
+            base.opStats[op] = {
+              c: Math.floor(numOr(entry.c, 0, 0, 1e8)),
+              w: Math.floor(numOr(entry.w, 0, 0, 1e8))
+            };
+          }
+        }
+      }
+      if (raw.unlockedAchievements && typeof raw.unlockedAchievements === "object") {
+        for (const a of ACHIEVEMENTS) {
+          if (raw.unlockedAchievements[a.id]) base.unlockedAchievements[a.id] = numOr(raw.unlockedAchievements[a.id], Date.now());
+        }
+      }
+      if (Array.isArray(raw.recentSessions)) {
+        base.recentSessions = raw.recentSessions.slice(-10).map((s) => ({
+          mode: typeof s.mode === "string" ? s.mode.slice(0, 16) : "classic",
+          score: Math.floor(numOr(s.score, 0, 0, 1e9)),
+          acc: Math.round(numOr(s.acc, 0, 0, 100)),
+          correct: Math.floor(numOr(s.correct, 0, 0, 1e6)),
+          total: Math.floor(numOr(s.total, 0, 0, 1e6)),
+          date: typeof s.date === "string" ? s.date.slice(0, 10) : todayKey()
+        }));
+      }
+      return base;
+    }
+
+    function sanitizeState(raw) {
+      const def = createDefaultState();
+      if (!raw || typeof raw !== "object") return def;
+      const st = createDefaultState();
+      if (raw.settings && typeof raw.settings === "object") {
+        st.settings.sound = typeof raw.settings.sound === "boolean" ? raw.settings.sound : true;
+        st.settings.volume = numOr(raw.settings.volume, 0.7, 0, 1);
+        st.settings.effects = typeof raw.settings.effects === "boolean" ? raw.settings.effects : true;
+        st.settings.difficulty = Math.floor(numOr(raw.settings.difficulty, 2, 1, 5));
+        const cc = Number(raw.settings.classicCount);
+        st.settings.classicCount = [0, 10, 15, 20, 30].includes(cc) ? cc : 15;
+        const ta = Number(raw.settings.timeAttackSec);
+        st.settings.timeAttackSec = [30, 60, 90, 120].includes(ta) ? ta : 60;
+        st.settings.theme = raw.settings.theme === "light" ? "light" : "dark";
+        st.settings.keypadMode = ["auto", "show", "hide"].includes(raw.settings.keypadMode) ? raw.settings.keypadMode : "auto";
+      }
+      if (raw.profiles && typeof raw.profiles === "object") {
+        const entries = Object.entries(raw.profiles).slice(0, MAX_PROFILES);
+        if (entries.length > 0) {
+          st.profiles = {};
+          for (const [id, p] of entries) {
+            const safeId = String(id).replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 36) || ("p_" + Math.random().toString(36).slice(2, 8));
+            if (safeId === "__proto__" || safeId === "constructor" || safeId === "prototype") continue;
+            st.profiles[safeId] = sanitizeProfile(p, safeId);
+          }
+          if (Object.keys(st.profiles).length === 0) {
+            const defP = createDefaultProfile("Player 1", "p_default");
+            st.profiles[defP.id] = defP;
+          }
+        }
+      }
+      if (raw.activeProfileId && Object.prototype.hasOwnProperty.call(st.profiles, raw.activeProfileId)) {
+        st.activeProfileId = raw.activeProfileId;
+      } else {
+        st.activeProfileId = Object.keys(st.profiles)[0];
+      }
+      return st;
+    }
+
+    const canPersist = storageAvailable("localStorage");
+    let state = loadState();
+
+    function loadState() {
+      if (!canPersist) return createDefaultState();
+      try {
+        const raw = window.localStorage.getItem(STORE_KEY);
+        if (!raw) return createDefaultState();
+        return sanitizeState(JSON.parse(raw));
+      } catch {
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      if (!canPersist) return false;
+      try {
+        window.localStorage.setItem(STORE_KEY, JSON.stringify(state));
+        return true;
+      } catch {
+        $("storage-warn").classList.add("show");
+        return false;
+      }
+    }
+
+    function getProfile() {
+      return state.profiles[state.activeProfileId] || Object.values(state.profiles)[0];
+    }
+
+    /* ==================== AUDIO ENGINE (Web Audio API) ==================== */
+    const AudioEngine = (function () {
+      let ctx = null;
+      let masterGain = null;
+      let comp = null;
+
+      function ensureCtx() {
+        if (!state.settings.sound) return null;
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          try {
+            ctx = new AC();
+            comp = ctx.createDynamicsCompressor();
+            comp.threshold.setValueAtTime(-16, ctx.currentTime);
+            comp.knee.setValueAtTime(20, ctx.currentTime);
+            comp.ratio.setValueAtTime(8, ctx.currentTime);
+            comp.attack.setValueAtTime(0.003, ctx.currentTime);
+            comp.release.setValueAtTime(0.15, ctx.currentTime);
+            masterGain = ctx.createGain();
+            masterGain.gain.setValueAtTime(Math.max(0.0001, state.settings.volume * 0.45), ctx.currentTime);
+            masterGain.connect(comp);
+            comp.connect(ctx.destination);
+          } catch { return null; }
+        }
+        if (ctx.state === "suspended") ctx.resume().catch(() => {});
+        return ctx;
+      }
+
+      function updateVolume() {
+        if (masterGain && ctx) {
+          const t = ctx.currentTime;
+          masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), t);
+          masterGain.gain.exponentialRampToValueAtTime(Math.max(0.0001, state.settings.volume * 0.45), t + 0.04);
+        }
+      }
+
+      function tone(freq, delay, dur, type, peak, endFreq) {
+        const c = ensureCtx();
+        if (!c || !masterGain) return;
+        const t0 = c.currentTime + (delay || 0);
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = type || "triangle";
+        osc.frequency.setValueAtTime(freq, t0);
+        if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t0 + dur);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(peak || 0.3, t0 + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.02);
+      }
+
+      function noise(delay, dur, peak, filterFreq) {
+        const c = ensureCtx();
+        if (!c || !masterGain) return;
+        const len = Math.max(128, Math.floor(c.sampleRate * dur));
+        const buf = c.createBuffer(1, len, c.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          const env = i < 120 ? i / 120 : (i > len - 180 ? (len - i) / 180 : 1);
+          data[i] = (Math.random() * 2 - 1) * env;
+        }
+        const src = c.createBufferSource();
+        src.buffer = buf;
+        const filt = c.createBiquadFilter();
+        filt.type = "lowpass";
+        filt.frequency.setValueAtTime(filterFreq || 800, c.currentTime + delay);
+        const g = c.createGain();
+        const t0 = c.currentTime + delay;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(peak || 0.2, t0 + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        src.connect(filt);
+        filt.connect(g);
+        g.connect(masterGain);
+        src.start(t0);
+      }
+
+      return {
+        unlock: ensureCtx,
+        updateVolume,
+        click() { tone(680, 0, 0.055, "sine", 0.14, 520); },
+        correct(combo) {
+          const pitchBoost = Math.min(260, (combo || 0) * 18);
+          tone(523.25 + pitchBoost * 0.4, 0, 0.14, "triangle", 0.28);
+          tone(659.25 + pitchBoost * 0.5, 0.06, 0.18, "triangle", 0.3);
+          if (combo >= 5) tone(783.99 + pitchBoost * 0.5, 0.12, 0.25, "sine", 0.26);
+        },
+        wrong() {
+          tone(210, 0, 0.18, "sawtooth", 0.2, 130);
+          noise(0, 0.16, 0.14, 420);
+        },
+        tick(urgent) { tone(urgent ? 960 : 620, 0, 0.05, "square", urgent ? 0.14 : 0.06); },
+        powerup() {
+          tone(440, 0, 0.1, "sine", 0.22, 880);
+          tone(660, 0.07, 0.18, "triangle", 0.24, 1046);
+        },
+        levelUp() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.09, 0.32, "triangle", 0.3));
+        },
+        achievement() {
+          [659.25, 880, 1174.66].forEach((f, i) => tone(f, i * 0.08, 0.26, "sine", 0.26));
+        },
+        bossHit() {
+          noise(0, 0.14, 0.28, 600);
+          tone(180, 0, 0.16, "sawtooth", 0.25, 75);
+        },
+        bossDefeat() {
+          noise(0, 0.45, 0.32, 1200);
+          [261.63, 329.63, 392.0, 523.25, 659.25, 783.99].forEach((f, i) => tone(f, 0.08 + i * 0.09, 0.45, "triangle", 0.32));
+        },
+        boxOpen() {
+          tone(392, 0, 0.14, "sine", 0.25, 587);
+          tone(783.99, 0.12, 0.3, "triangle", 0.3, 1046.5);
+        },
+        victory() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.11, 0.4, "triangle", 0.3));
+        },
+        defeat() {
+          [329.63, 293.66, 261.63, 196.0].forEach((f, i) => tone(f, i * 0.14, 0.35, "sawtooth", 0.16));
+        }
+      };
+    })();
+
+    /* ==================== FX ENGINE (Canvas 2D, DPR-aware, lazy rAF) ==================== */
+    const FXEngine = (function () {
+      const canvas = $("fx-canvas");
+      const ctx = canvas.getContext("2d");
+      let particles = [];
+      let rafId = null;
+      let lastTs = 0;
+      let w = window.innerWidth;
+      let hSize = window.innerHeight;
+      const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      function allowed() {
+        return state.settings.effects && !reducedQuery.matches;
+      }
+
+      function resize() {
+        w = window.innerWidth;
+        hSize = window.innerHeight;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(hSize * dpr);
+        canvas.style.width = w + "px";
+        canvas.style.height = hSize + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener("resize", resize);
+      resize();
+
+      function startLoop() {
+        if (rafId !== null) return;
+        lastTs = performance.now();
+        rafId = requestAnimationFrame(step);
+      }
+
+      function step(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+        lastTs = now;
+        ctx.clearRect(0, 0, w, hSize);
+        const alive = [];
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.life -= dt;
+          if (p.life <= 0) continue;
+          p.vy += p.g * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vr * dt;
+          const alpha = Math.max(0, Math.min(1, p.life / p.maxLife));
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = p.color;
+          if (p.rect) {
+            ctx.save();
+            ctx.translate(p.x | 0, p.y | 0);
+            ctx.rotate(p.rot);
+            ctx.fillRect(-p.size * 0.6, -p.size * 0.35, p.size * 1.2, p.size * 0.7);
+            ctx.restore();
+          } else {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          alive.push(p);
+        }
+        ctx.globalAlpha = 1;
+        particles = alive;
+        if (particles.length > 0) rafId = requestAnimationFrame(step);
+        else {
+          ctx.clearRect(0, 0, w, hSize);
+          rafId = null;
+        }
+      }
+
+      return {
+        burst(x, y, color, count) {
+          if (!allowed()) return;
+          const n = Math.min(count || 20, 240 - particles.length);
+          for (let i = 0; i < n; i++) {
+            const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.4;
+            const spd = 90 + Math.random() * 240;
+            particles.push({
+              x, y,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd - 60,
+              g: 380,
+              size: 3 + Math.random() * 4,
+              color,
+              rot: 0, vr: 0, rect: false,
+              life: 0.55 + Math.random() * 0.35,
+              maxLife: 0.9
+            });
+          }
+          startLoop();
+        },
+        confetti(count) {
+          if (!allowed()) return;
+          const palette = ["#22D3EE", "#A78BFA", "#34D399", "#FBBF24", "#FB7185", "#60A5FA"];
+          const n = Math.min(count || 70, 240 - particles.length);
+          for (let i = 0; i < n; i++) {
+            particles.push({
+              x: Math.random() * w,
+              y: -10 - Math.random() * 80,
+              vx: (Math.random() - 0.5) * 140,
+              vy: 120 + Math.random() * 220,
+              g: 210,
+              size: 6 + Math.random() * 6,
+              color: palette[i % palette.length],
+              rot: Math.random() * Math.PI,
+              vr: (Math.random() - 0.5) * 8,
+              rect: true,
+              life: 1.6 + Math.random() * 1.1,
+              maxLife: 2.7
+            });
+          }
+          startLoop();
+        },
+        clear() {
+          particles = [];
+          ctx.clearRect(0, 0, w, hSize);
+        },
+        floatPopup(text, color, big) {
+          if (!allowed() && !big) return;
+          const el = h("div", { className: "float-pop" + (big ? " big" : ""), style: { color } }, text);
+          $("float-layer").appendChild(el);
+          setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 980);
+        }
+      };
+    })();
+
+    /* ==================== MATH ENGINE (PRNG + Safe RD Parser) ==================== */
+    const MathEngine = (function () {
+      function fnv1a32(str) {
+        let hVal = 0x811c9dc5;
+        for (let i = 0; i < str.length; i++) {
+          hVal ^= str.charCodeAt(i);
+          hVal = Math.imul(hVal, 0x01000193) >>> 0;
+        }
+        return hVal >>> 0;
+      }
+
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function rInt(rng, lo, hi) {
+        return lo + Math.floor(rng() * (hi - lo + 1));
+      }
+
+      function fmtNeg(n) {
+        return n < 0 ? "(" + n + ")" : String(n);
+      }
+
+      // Recursive-descent parser — never uses eval()
+      function safeEval(expr) {
+        const s = expr.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-");
+        const tokens = [];
+        let i = 0;
+        while (i < s.length) {
+          const c = s[i];
+          if (/\s/.test(c)) { i++; continue; }
+          if ("+-*/()".includes(c)) { tokens.push(c); i++; continue; }
+          if (/\d|\./.test(c)) {
+            let j = i;
+            while (j < s.length && /[\d.]/.test(s[j])) j++;
+            const num = Number(s.slice(i, j));
+            if (!Number.isFinite(num)) throw new Error("Bad number");
+            tokens.push(num);
+            i = j;
+            continue;
+          }
+          throw new Error("Bad char: " + c);
+        }
+        let pos = 0;
+        const peek = () => (pos < tokens.length ? tokens[pos] : null);
+        const eat = (exp) => {
+          const t = peek();
+          if (exp !== undefined && t !== exp) throw new Error("Expected " + exp);
+          pos++;
+          return t;
+        };
+        function parseExpr() {
+          let val = parseTerm();
+          while (peek() === "+" || peek() === "-") {
+            const op = eat();
+            const rhs = parseTerm();
+            val = op === "+" ? val + rhs : val - rhs;
+          }
+          return val;
+        }
+        function parseTerm() {
+          let val = parseFactor();
+          while (peek() === "*" || peek() === "/") {
+            const op = eat();
+            const rhs = parseFactor();
+            if (op === "*") val *= rhs;
+            else {
+              if (rhs === 0) throw new Error("Div by zero");
+              val /= rhs;
+            }
+          }
+          return val;
+        }
+        function parseFactor() {
+          const t = peek();
+          if (t === "-") { eat("-"); return -parseFactor(); }
+          if (t === "+") { eat("+"); return parseFactor(); }
+          if (t === "(") { eat("("); const v = parseExpr(); eat(")"); return v; }
+          if (typeof t === "number") return eat();
+          throw new Error("Unexpected token");
+        }
+        const res = parseExpr();
+        if (pos !== tokens.length || !Number.isFinite(res)) throw new Error("Eval failure");
+        return res;
+      }
+
+      const recent = [];
+
+      function buildRaw(level, rng, opFilter) {
+        const ops = ["+", "-", "*", "/"];
+        const chosenOp = (opFilter && ops.includes(opFilter)) ? opFilter : ops[Math.floor(rng() * 4)];
+
+        if (level === 1) {
+          if (chosenOp === "+") {
+            const a = rInt(rng, 2, 20), b = rInt(rng, 2, 20);
+            return { expr: `${a} + ${b}`, op: "+" };
+          }
+          if (chosenOp === "-") {
+            const b = rInt(rng, 1, 15), ans = rInt(rng, 1, 18);
+            return { expr: `${b + ans} - ${b}`, op: "-" };
+          }
+          if (chosenOp === "*") {
+            const a = rInt(rng, 2, 9), b = rInt(rng, 2, 9);
+            return { expr: `${a} × ${b}`, op: "*" };
+          }
+          const b = rInt(rng, 2, 9), q = rInt(rng, 2, 9);
+          return { expr: `${b * q} ÷ ${b}`, op: "/" };
+        }
+
+        if (level === 2) {
+          if (chosenOp === "+") {
+            const a = rInt(rng, 12, 89), b = rInt(rng, 11, 79);
+            return { expr: `${a} + ${b}`, op: "+" };
+          }
+          if (chosenOp === "-") {
+            const b = rInt(rng, 12, 69), ans = rInt(rng, 5, 79);
+            return { expr: `${b + ans} - ${b}`, op: "-" };
+          }
+          if (chosenOp === "*") {
+            const a = rInt(rng, 4, 15), b = rInt(rng, 4, 12);
+            return { expr: `${a} × ${b}`, op: "*" };
+          }
+          const b = rInt(rng, 3, 12), q = rInt(rng, 3, 15);
+          return { expr: `${b * q} ÷ ${b}`, op: "/" };
+        }
+
+        if (level === 3) {
+          if (chosenOp === "+") {
+            const a = rInt(rng, -50, 120), b = rInt(rng, -50, 120);
+            return { expr: b < 0 ? `${a} + (${b})` : `${a} + ${b}`, op: "+" };
+          }
+          if (chosenOp === "-") {
+            const a = rInt(rng, 20, 290), b = rInt(rng, 25, 320);
+            return { expr: `${a} - ${b}`, op: "-" };
+          }
+          if (chosenOp === "*") {
+            let a = rInt(rng, 6, 25);
+            const b = rInt(rng, 4, 18);
+            if (rng() < 0.3) a = -a;
+            return { expr: `${a} × ${b}`, op: "*" };
+          }
+          if (rng() < 0.25) {
+            const pool = [2, 4, 5, 8];
+            const b = pool[Math.floor(rng() * pool.length)];
+            let a = rInt(rng, 3, 99);
+            while (a % b === 0) a++;
+            return { expr: `${a} ÷ ${b}`, op: "/" };
+          }
+          const b = rInt(rng, 4, 19);
+          let q = rInt(rng, 4, 29);
+          if (rng() < 0.25) q = -q;
+          return { expr: `${b * q} ÷ ${b}`, op: "/" };
+        }
+
+        // For filtered practice on L4/L5, route cleanly to the requested op
+        if (opFilter && opFilter !== "all") {
+          if (chosenOp === "+") {
+            const a = rInt(rng, -150, 420), b = rInt(rng, -120, 380);
+            return { expr: `${a} + ${fmtNeg(b)}`, op: "+" };
+          }
+          if (chosenOp === "-") {
+            const a = rInt(rng, -90, 450), b = rInt(rng, -80, 480);
+            return { expr: `${a} - ${fmtNeg(b)}`, op: "-" };
+          }
+          if (chosenOp === "*") {
+            const a = rInt(rng, level === 5 ? 14 : 9, level === 5 ? 36 : 26);
+            const b = rInt(rng, level === 5 ? 11 : 7, level === 5 ? 25 : 19);
+            return { expr: `${rng() < 0.3 ? -a : a} × ${b}`, op: "*" };
+          }
+          const pool = [2, 4, 5, 8, 10, 16, 20, 25];
+          const b = pool[Math.floor(rng() * pool.length)];
+          const a = rInt(rng, 19, level === 5 ? 280 : 140);
+          return { expr: `${a} ÷ ${b}`, op: "/" };
+        }
+
+        if (level === 4) {
+          const pat = Math.floor(rng() * 4);
+          if (pat === 0) {
+            const a = rInt(rng, -30, 60), b = rInt(rng, 3, 14), c = rInt(rng, 3, 12);
+            return { expr: `${a} + ${b} × ${c}`, op: "*" };
+          }
+          if (pat === 1) {
+            const a = rInt(rng, 5, 25), b = rInt(rng, 3, 19), c = rInt(rng, 2, 12);
+            return { expr: `(${a} + ${b}) × ${c}`, op: "*" };
+          }
+          if (pat === 2) {
+            const d = rInt(rng, 3, 15), q = rInt(rng, 4, 18), a = rInt(rng, 10, 95);
+            return { expr: `${a} - ${d * q} ÷ ${d}`, op: "/" };
+          }
+          const a = rInt(rng, 3, 16), b = rInt(rng, 3, 14), c = rInt(rng, 4, 15), d = rInt(rng, 2, 12);
+          return { expr: `${a} × ${b} - ${c} × ${d}`, op: "*" };
+        }
+
+        // Level 5 — INSANE
+        const pat = Math.floor(rng() * 4);
+        if (pat === 0) {
+          const b = rInt(rng, 6, 24), q = rInt(rng, 5, 22), c = rInt(rng, 4, 19), d = rInt(rng, -40, 40);
+          return { expr: `(${b * q} ÷ ${b} - ${c}) × ${fmtNeg(d)}`, op: "/" };
+        }
+        if (pat === 1) {
+          const a = rInt(rng, 14, 38), b = rInt(rng, 11, 29), c = rInt(rng, 12, 45), d = rInt(rng, 2, 11);
+          return { expr: `${a} × ${b} - ${c} × ${d}`, op: "*" };
+        }
+        if (pat === 2) {
+          const divPool = [2, 4, 5, 8, 10, 16, 20, 25];
+          const b = divPool[Math.floor(rng() * divPool.length)];
+          const a = rInt(rng, 15, 250), c = rInt(rng, -35, 75);
+          return { expr: `${a} ÷ ${b} + ${fmtNeg(c)}`, op: "/" };
+        }
+        const x = rInt(rng, -18, 28), y = rInt(rng, -15, 22), z = rInt(rng, 3, 16), w = rInt(rng, 2, 9);
+        return { expr: `(${x} - ${fmtNeg(y)}) × ${z} + ${w * w}`, op: "*" };
+      }
+
+      function makeHint(expr, ans) {
+        const isNeg = ans < 0;
+        const isDec = Math.abs(ans - Math.round(ans)) > 1e-9;
+        const abs = Math.abs(ans);
+        const span = Math.max(5, Math.round(abs * 0.2));
+        const lo = Math.floor(ans - span);
+        const hi = Math.ceil(ans + span);
+        const parts = [];
+        parts.push(isNeg ? "Số ÂM" : "Không âm");
+        parts.push(isDec ? "có phần thập phân" : "số nguyên");
+        parts.push(`khoảng [${lo}, ${hi}]`);
+        if (expr.includes("(")) parts.push("tính trong ngoặc trước");
+        else if ((expr.includes("×") || expr.includes("÷")) && (expr.includes("+") || expr.includes("-"))) {
+          parts.push("ưu tiên × ÷ trước");
+        }
+        return "Gợi ý: " + parts.join(" · ");
+      }
+
+      function generate(level, customRng, opts) {
+        const rng = customRng || Math.random;
+        const opFilter = opts && opts.opFilter ? opts.opFilter : "all";
+        let candidate = null;
+        for (let attempt = 0; attempt < 15; attempt++) {
+          const raw = buildRaw(level, rng, opFilter);
+          if (attempt < 14 && !customRng && recent.includes(raw.expr)) continue;
+          try {
+            const ans = safeEval(raw.expr);
+            candidate = {
+              expr: raw.expr,
+              answer: ans,
+              op: raw.op,
+              hasDivision: raw.expr.includes("÷"),
+              isNegative: ans < 0,
+              level,
+              hint: makeHint(raw.expr, ans)
+            };
+            break;
+          } catch { /* retry */ }
+        }
+        if (!candidate) {
+          candidate = { expr: "12 + 7", answer: 19, op: "+", hasDivision: false, isNegative: false, level: 1, hint: "Gợi ý: Số nguyên dương [15, 25]" };
+        }
+        if (!customRng) {
+          recent.push(candidate.expr);
+          if (recent.length > 20) recent.shift();
+        }
+        return candidate;
+      }
+
+      function parseUserNumber(str) {
+        if (typeof str !== "string") return null;
+        const clean = str.trim().replace(/,/g, ".").replace(/−/g, "-");
+        if (!clean || !/^[+-]?(\d+(\.\d+)?|\.\d+)$/.test(clean)) return null;
+        const val = Number(clean);
+        return Number.isFinite(val) ? val : null;
+      }
+
+      function formatAns(n) {
+        if (Math.abs(n - Math.round(n)) < 1e-9) return String(Math.round(n));
+        return Number(n.toFixed(6)).toString();
+      }
+
+      return { fnv1a32, mulberry32, safeEval, generate, parseUserNumber, formatAns };
+    })();
+
+    /* ==================== GAME STATE ==================== */
+    let selectedDiff = state.settings.difficulty;
+    let practiceOpFilter = "all";
+    let session = null;
+    let gameLoopId = null;
+    let lastTickTs = 0;
+    let advanceTimerId = null;
+    let confirmCallback = null;
+    let boxOpenedFromResult = false;
+    const toastQueue = [];
+
+    function resetSession(mode, opts) {
+      stopTimers();
+      const diff = (opts && opts.diff) || selectedDiff;
+      const boss = mode === "boss" ? (BOSSES.find((b) => b.tier === (opts && opts.bossTier)) || BOSSES[0]) : null;
+      let dailyRng = null;
+      let totalQ = 0;
+      if (mode === "classic") totalQ = state.settings.classicCount;
+      else if (mode === "daily") {
+        dailyRng = MathEngine.mulberry32(MathEngine.fnv1a32(todayKey()));
+        totalQ = 12;
+      }
+
+      session = {
+        mode,
+        diff: boss ? boss.diff : (mode === "daily" ? (2 + (MathEngine.fnv1a32(todayKey()) % 3)) : (mode === "endless" ? 1 : diff)),
+        totalQ,
+        qIndex: 0,
+        answered: 0,
+        correct: 0,
+        wrong: 0,
+        skipped: 0,
+        score: 0,
+        xpEarned: 0,
+        combo: 0,
+        maxCombo: 0,
+        lives: (mode === "survival" || mode === "endless" || mode === "speedDemon") ? 3 : 0,
+        boss: boss ? { ...boss, curHp: boss.hp } : null,
+        playerEnergy: 100,
+        timeAttackMs: mode === "timeAttack" ? state.settings.timeAttackSec * 1000 : 0,
+        qLimitMs: mode === "speedDemon" ? 10000 : 0,
+        qRemainingMs: mode === "speedDemon" ? 10000 : 0,
+        freezeMs: 0,
+        doubleXpCharges: 0,
+        shieldActive: false,
+        hintUsed: false,
+        currentEvent: null,
+        currentQ: null,
+        questionStartTs: 0,
+        questionLocked: false,
+        paused: false,
+        finished: false,
+        activePlayMs: 0,
+        lastBeepSec: -1,
+        dailyRng,
+        mistakes: [],
+        wasFastHit: false
+      };
+    }
+
+    function stopTimers() {
+      if (gameLoopId !== null) { cancelAnimationFrame(gameLoopId); gameLoopId = null; }
+      if (advanceTimerId !== null) { clearTimeout(advanceTimerId); advanceTimerId = null; }
+    }
+
+    function addXpToProfile(profile, amount) {
+      const before = getLevelInfo(profile.xp).level;
+      profile.xp += Math.max(0, Math.round(amount));
+      const after = getLevelInfo(profile.xp).level;
+      if (after > before) {
+        AudioEngine.levelUp();
+        FXEngine.confetti(85);
+        const lvInfo = getLevelInfo(profile.xp);
+        pushToast("🚀", "LÊN CẤP! " + `Lv.${lvInfo.level} ${lvInfo.name}`);
+      }
+    }
+
+    function updateStreak(profile) {
+      const today = todayKey();
+      if (!profile.lastPlayDate) {
+        profile.streak = 1;
+        profile.lastPlayDate = today;
+        return;
+      }
+      const diff = dayDiff(profile.lastPlayDate, today);
+      if (diff === 0) return;
+      if (diff === 1) {
+        profile.streak += 1;
+        profile.lastPlayDate = today;
+      } else if (diff > 1 && diff <= 1 + profile.streakFreezes) {
+        const used = diff - 1;
+        profile.streakFreezes -= used;
+        profile.streak += 1;
+        profile.lastPlayDate = today;
+        pushToast("🧊", `Đã dùng ${used} Streak Freeze để bảo vệ chuỗi ${profile.streak} ngày!`);
+      } else if (diff > 1) {
+        profile.streak = 1;
+        profile.lastPlayDate = today;
+      }
+    }
+
+    function checkAchievements(ctx) {
+      const p = getProfile();
+      let newly = 0;
+      for (const a of ACHIEVEMENTS) {
+        if (p.unlockedAchievements[a.id]) continue;
+        if (a.check(p, ctx)) {
+          p.unlockedAchievements[a.id] = Date.now();
+          newly++;
+          AudioEngine.achievement();
+          FXEngine.confetti(45);
+          pushToast(a.icon, `Thành tựu: ${a.title}`);
+        }
+      }
+      if (newly > 0) saveState();
+    }
+
+    /* ==================== TOAST QUEUE ==================== */
+    function pushToast(icon, text) {
+      const t = h("div", { className: "toast" },
+        h("span", { style: { fontSize: "1.4rem" } }, icon),
+        h("span", { style: { fontWeight: "800", fontSize: "0.9rem" } }, text)
+      );
+      $("toast-stack").appendChild(t);
+      toastQueue.push(t);
+      setTimeout(() => {
+        if (t.parentNode) t.parentNode.removeChild(t);
+        const idx = toastQueue.indexOf(t);
+        if (idx >= 0) toastQueue.splice(idx, 1);
+      }, 3400);
+    }
+
+    /* ==================== SCREEN NAVIGATION ==================== */
+    function showScreen(name) {
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+      const target = $("screen-" + name);
+      if (target) target.classList.add("active");
+      if (name === "home") renderHome();
+      else if (name === "modes") renderModes();
+      else if (name === "stats") renderStats();
+      else if (name === "achievements") renderAchievements();
+      else if (name === "settings") renderSettings();
+    }
+
+    function openModal(id) {
+      const m = $(id);
+      if (m) m.classList.add("open");
+    }
+    function closeModal(id) {
+      const m = $(id);
+      if (m) m.classList.remove("open");
+    }
+
+    function confirmAction(title, msg, onYes) {
+      $("confirm-title").textContent = title;
+      $("confirm-msg").textContent = msg;
+      confirmCallback = onYes;
+      openModal("modal-confirm");
+    }
+
+    /* ==================== THEME & SETTINGS APPLY ==================== */
+    function applyThemeAndPrefs() {
+      document.documentElement.setAttribute("data-theme", state.settings.theme);
+      document.body.classList.toggle("no-fx", !state.settings.effects);
+      $("btn-top-theme").textContent = state.settings.theme === "dark" ? "🌙 Neon" : "☀️ Arcade";
+      $("btn-top-sound").textContent = state.settings.sound ? "🔊 SFX" : "🔇 Tắt";
+      const kp = $("keypad");
+      kp.classList.remove("auto-mode", "show");
+      if (state.settings.keypadMode === "auto") kp.classList.add("auto-mode");
+      else if (state.settings.keypadMode === "show") kp.classList.add("show");
+      AudioEngine.updateVolume();
+    }
+
+    /* ==================== BOSS SVG GENERATOR ==================== */
+    function createBossSvg(boss, size) {
+      const s = size || 72;
+      const svg = svgEl("svg", { width: s, height: s, viewBox: "0 0 80 80", "aria-hidden": "true" });
+      let body;
+      if (boss.shape === "hex") body = svgEl("polygon", { points: "40,6 70,23 70,57 40,74 10,57 10,23", fill: boss.color, "fill-opacity": "0.22", stroke: boss.color, "stroke-width": "3.5" });
+      else if (boss.shape === "diamond") body = svgEl("polygon", { points: "40,4 74,40 40,76 6,40", fill: boss.color, "fill-opacity": "0.22", stroke: boss.color, "stroke-width": "3.5" });
+      else if (boss.shape === "tri") body = svgEl("polygon", { points: "40,6 74,68 6,68", fill: boss.color, "fill-opacity": "0.22", stroke: boss.color, "stroke-width": "3.5" });
+      else if (boss.shape === "oct") body = svgEl("polygon", { points: "26,8 54,8 72,26 72,54 54,72 26,72 8,54 8,26", fill: boss.color, "fill-opacity": "0.22", stroke: boss.color, "stroke-width": "3.5" });
+      else body = svgEl("polygon", { points: "40,4 50,28 76,30 56,47 62,73 40,59 18,73 24,47 4,30 30,28", fill: boss.color, "fill-opacity": "0.22", stroke: boss.color, "stroke-width": "3.5" });
+      svg.appendChild(body);
+      svg.appendChild(svgEl("circle", { cx: 30, cy: 38, r: 5, fill: boss.color }));
+      svg.appendChild(svgEl("circle", { cx: 50, cy: 38, r: 5, fill: boss.color }));
+      svg.appendChild(svgEl("path", { d: "M28 53 Q40 47 52 53", fill: "none", stroke: boss.color, "stroke-width": "3.2", "stroke-linecap": "round" }));
+      return svg;
+    }
+
+    /* ==================== RENDERERS ==================== */
+    function renderHome() {
+      const p = getProfile();
+      const lv = getLevelInfo(p.xp);
+      $("home-avatar").textContent = (p.name[0] || "P").toUpperCase();
+      $("home-player-name").textContent = p.name;
+      $("home-rank-badge").textContent = `Lv.${lv.level} · ${lv.name}`;
+      $("home-xp-label").textContent = `${fmtNum(p.xp)} XP`;
+      $("home-xp-next").textContent = lv.nextXp ? `Tiếp: ${fmtNum(lv.nextXp)} XP` : "CẤP TỐI ĐA!";
+      $("home-xp-fill").style.width = lv.pct.toFixed(1) + "%";
+      $("home-streak").textContent = `${p.streak} 🔥`;
+      $("home-best-score").textContent = fmtNum(p.bestScore);
+      const acc = p.totalAnswered > 0 ? Math.round((p.totalCorrect / p.totalAnswered) * 100) : 0;
+      $("home-acc").textContent = acc + "%";
+      $("home-freezes").textContent = String(p.streakFreezes);
+      $("home-ach-count").textContent = `${Object.keys(p.unlockedAchievements).length}/${ACHIEVEMENTS.length}`;
+
+      const boxBtn = $("btn-open-box");
+      if (p.mysteryBoxesAvailable > 0) {
+        boxBtn.style.display = "inline-flex";
+        $("home-box-count").textContent = String(p.mysteryBoxesAvailable);
+      } else boxBtn.style.display = "none";
+
+      const dailyDone = p.dailyChallengeLastDate === todayKey();
+      $("btn-quick-daily").textContent = dailyDone ? "✅ Daily (Đã nhận)" : "📅 Daily Challenge";
+
+      const rewardClaimed = p.dailyRewardLastDate === todayKey();
+      $("btn-open-reward").textContent = rewardClaimed ? "🎁 Đã điểm danh" : "🎁 Daily Reward ✨";
+    }
+
+    function renderModes() {
+      const diffBar = $("mode-diff-bar");
+      clearEl(diffBar);
+      for (const d of DIFF_INFO) {
+        const btn = h("button", {
+          type: "button",
+          className: "pill" + (selectedDiff === d.id ? " active" : ""),
+          onClick: () => { AudioEngine.click(); selectedDiff = d.id; renderModes(); }
+        }, d.label);
+        diffBar.appendChild(btn);
+      }
+
+      const p = getProfile();
+      const grid = $("modes-grid");
+      clearEl(grid);
+      for (const m of MODES) {
+        let extraMeta = m.meta;
+        if (m.id === "classic") extraMeta = state.settings.classicCount === 0 ? "Không giới hạn câu" : `${state.settings.classicCount} câu/lượt`;
+        if (m.id === "timeAttack") extraMeta = `${state.settings.timeAttackSec} giây đếm ngược`;
+        if (m.id === "endless" && p.endlessBest > 0) extraMeta = `Kỷ lục: ${fmtNum(p.endlessBest)} (L${p.endlessMaxLevel})`;
+        if (m.id === "daily" && p.dailyChallengeLastDate === todayKey()) extraMeta = "✅ Đã nhận thưởng hôm nay (Chơi lại tự do)";
+
+        const card = h("article", { className: "mode-card" },
+          h("div", null,
+            h("div", { className: "mode-head" },
+              h("span", { className: "mode-num" }, m.num),
+              h("span", { style: { fontSize: "1.45rem" } }, m.icon)
+            ),
+            h("h3", { className: "mode-title" }, m.title),
+            h("p", { className: "mode-desc" }, m.desc)
+          ),
+          h("div", null,
+            h("div", { className: "mode-meta", style: { marginBottom: "10px" } }, extraMeta),
+            h("button", {
+              type: "button",
+              className: "btn " + (m.id === "boss" ? "btn-danger" : (m.id === "daily" ? "btn-purple" : "btn-primary")),
+              style: { width: "100%" },
+              onClick: () => {
+                AudioEngine.click();
+                if (m.id === "boss") {
+                  $("boss-picker").classList.add("show");
+                  renderBossPicker();
+                  $("boss-picker").scrollIntoView({ behavior: "smooth", block: "nearest" });
+                } else {
+                  startGame(m.id, { diff: selectedDiff });
+                }
+              }
+            }, m.id === "boss" ? "🐉 Chọn Boss" : "▶ Bắt đầu")
+          )
+        );
+        grid.appendChild(card);
+      }
+      if ($("boss-picker").classList.contains("show")) renderBossPicker();
+    }
+
+    function renderBossPicker() {
+      const p = getProfile();
+      const bg = $("boss-grid");
+      clearEl(bg);
+      for (const b of BOSSES) {
+        const cleared = Boolean(p.bossCleared[String(b.tier)]);
+        const tile = h("button", {
+          type: "button",
+          className: "boss-tile" + (cleared ? " cleared" : ""),
+          onClick: () => { AudioEngine.click(); startGame("boss", { bossTier: b.tier }); }
+        },
+          createBossSvg(b, 60),
+          h("div", { style: { fontWeight: "900", fontSize: "0.95rem" } }, `T${b.tier}: ${b.name}`),
+          h("div", { className: "muted tabular", style: { fontSize: "0.78rem" } }, `HP ${fmtNum(b.hp)} · Đòn ${b.hit}`),
+          h("div", { style: { fontSize: "0.75rem", fontWeight: "800", color: cleared ? "var(--success)" : "var(--warning)" } },
+            cleared ? "✅ Đã đánh bại" : `L${b.diff} · ${b.mult}× DMG`)
+        );
+        bg.appendChild(tile);
+      }
+    }
+
+    /* ==================== GAMEPLAY ENGINE ==================== */
+    function startGame(mode, opts) {
+      AudioEngine.unlock();
+      resetSession(mode, opts);
+      $("boss-picker").classList.remove("show");
+      showScreen("game");
+      $("practice-bar").classList.toggle("show", mode === "practice");
+      $("boss-arena").classList.toggle("show", mode === "boss");
+      if (mode === "boss" && session.boss) {
+        const av = $("boss-avatar");
+        clearEl(av);
+        av.appendChild(createBossSvg(session.boss, 72));
+        $("boss-name").textContent = `T${session.boss.tier} · ${session.boss.name}`;
+      }
+      renderNextQuestion();
+      lastTickTs = performance.now();
+      gameLoopId = requestAnimationFrame(tickLoop);
+    }
+
+    function tickLoop(now) {
+      if (!session || session.finished) { gameLoopId = null; return; }
+      const dt = Math.min(100, Math.max(0, now - lastTickTs));
+      lastTickTs = now;
+
+      if (!session.paused) {
+        session.activePlayMs += dt;
+        if (session.freezeMs > 0) {
+          session.freezeMs = Math.max(0, session.freezeMs - dt);
+        } else if (!session.questionLocked) {
+          if (session.mode === "timeAttack") {
+            session.timeAttackMs = Math.max(0, session.timeAttackMs - dt);
+            const secLeft = Math.ceil(session.timeAttackMs / 1000);
+            if (secLeft <= 10 && secLeft > 0 && secLeft !== session.lastBeepSec) {
+              session.lastBeepSec = secLeft;
+              AudioEngine.tick(secLeft <= 5);
+            }
+            if (session.timeAttackMs <= 0) {
+              finishGame("done");
+              return;
+            }
+          } else if (session.mode === "speedDemon") {
+            session.qRemainingMs = Math.max(0, session.qRemainingMs - dt);
+            const secLeft = Math.ceil(session.qRemainingMs / 1000);
+            if (secLeft <= 3 && secLeft > 0 && secLeft !== session.lastBeepSec) {
+              session.lastBeepSec = secLeft;
+              AudioEngine.tick(true);
+            }
+            if (session.qRemainingMs <= 0) {
+              handleAnswer(null, true);
+            }
+          }
+        }
+        updateTimerHUD();
+      }
+      gameLoopId = requestAnimationFrame(tickLoop);
+    }
+
+    function updateTimerHUD() {
+      if (!session) return;
+      const el = $("hud-timer");
+      el.classList.remove("urgent", "frozen");
+      if (session.freezeMs > 0) {
+        el.classList.add("frozen");
+        el.textContent = `❄ ${(session.freezeMs / 1000).toFixed(1)}s`;
+        return;
+      }
+      if (session.mode === "timeAttack") {
+        const s = session.timeAttackMs / 1000;
+        el.textContent = s.toFixed(1) + "s";
+        if (s <= 10) el.classList.add("urgent");
+      } else if (session.mode === "speedDemon") {
+        const s = session.qRemainingMs / 1000;
+        el.textContent = s.toFixed(1) + "s";
+        if (s <= 3) el.classList.add("urgent");
+      } else {
+        const secs = Math.floor(session.activePlayMs / 1000);
+        const mm = String(Math.floor(secs / 60)).padStart(2, "0");
+        const ss = String(secs % 60).padStart(2, "0");
+        el.textContent = `${mm}:${ss}`;
+      }
+    }
+
+    function maybeRollEvent() {
+      if (session.mode === "daily" || session.mode === "practice" || session.qIndex < 2) return null;
+      if (Math.random() > 0.14) return null;
+      const pool = [
+        { id: "goldRush", text: "✨ SỰ KIỆN: GOLD RUSH — Nhân đôi XP câu này!" },
+        { id: "lightning", text: "⚡ SỰ KIỆN: LIGHTNING ROUND — +50% thưởng tốc độ!" },
+        { id: "shieldSurge", text: "🛡 SỰ KIỆN: SHIELD SURGE — Miễn phạt nếu sai câu này!" },
+        { id: "healOrb", text: "💚 SỰ KIỆN: HEAL ORB — Trả lời đúng hồi phục năng lượng!" }
+      ];
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function renderNextQuestion() {
+      if (!session || session.finished) return;
+      if (session.mode === "classic" && session.totalQ > 0 && session.qIndex >= session.totalQ) {
+        finishGame("victory"); return;
+      }
+      if (session.mode === "daily" && session.qIndex >= session.totalQ) {
+        const win = session.correct >= 10; // >=80% of 12
+        finishGame(win ? "victory" : "defeat");
+        return;
+      }
+
+      if (session.mode === "endless") {
+        session.diff = Math.min(5, 1 + Math.floor(session.correct / 5));
+      }
+
+      session.qIndex += 1;
+      session.questionLocked = false;
+      session.hintUsed = false;
+      session.lastBeepSec = -1;
+      session.currentEvent = maybeRollEvent();
+
+      if (session.mode === "speedDemon") {
+        session.qLimitMs = Math.max(3.5, 10.0 - 0.35 * (session.qIndex - 1)) * 1000;
+        session.qRemainingMs = session.qLimitMs;
+      }
+
+      const opts = session.mode === "practice" ? { opFilter: practiceOpFilter } : undefined;
+      session.currentQ = MathEngine.generate(session.diff, session.dailyRng, opts);
+      session.questionStartTs = performance.now();
+
+      $("q-expression").textContent = `${session.currentQ.expr} = ?`;
+      $("hint-box").textContent = "";
+      $("hint-box").classList.remove("show");
+      $("feedback-banner").textContent = "";
+      $("feedback-banner").style.color = "";
+      $("feedback-banner").className = "feedback-banner";
+      $("arena-card").classList.remove("flash-ok", "flash-bad", "shake");
+
+      const inp = $("answer-input");
+      inp.value = "";
+      inp.disabled = false;
+      $("btn-submit").disabled = false;
+      const allowSkip = ["classic", "timeAttack", "endless", "practice"].includes(session.mode);
+      $("btn-skip").style.display = allowSkip ? "inline-flex" : "none";
+      $("btn-skip").disabled = false;
+
+      const evBanner = $("event-banner");
+      if (session.currentEvent) {
+        evBanner.textContent = session.currentEvent.text;
+        evBanner.classList.add("show");
+      } else {
+        evBanner.classList.remove("show");
+      }
+
+      updateHUD();
+      if (state.settings.keypadMode !== "show" && !window.matchMedia("(pointer: coarse)").matches) {
+        setTimeout(() => { if (session && !session.paused && !session.finished) inp.focus({ preventScroll: true }); }, 20);
+      }
+    }
+
+    function updateHUD() {
+      if (!session) return;
+      const p = getProfile();
+      const modeObj = MODES.find((m) => m.id === session.mode);
+      $("hud-mode").textContent = modeObj ? modeObj.title.replace(" MODE", "") : session.mode.toUpperCase();
+      $("q-tag-mode").textContent = $("hud-mode").textContent;
+      $("q-tag-diff").textContent = DIFF_INFO[session.diff - 1].name;
+      $("q-tag-bonus").style.display = (session.doubleXpCharges > 0 || (session.currentEvent && session.currentEvent.id === "goldRush")) ? "inline-block" : "none";
+
+      if (session.mode === "survival" || session.mode === "endless" || session.mode === "speedDemon") {
+        $("hud-lives").textContent = "❤️".repeat(session.lives) + "🖤".repeat(Math.max(0, 3 - session.lives));
+      } else if (session.mode === "boss") {
+        $("hud-lives").textContent = `⚡ ${session.playerEnergy}`;
+      } else if (session.shieldActive) {
+        $("hud-lives").textContent = "🛡 READY";
+      } else {
+        $("hud-lives").textContent = `✓ ${session.correct}`;
+      }
+
+      $("hud-score").textContent = fmtNum(session.score);
+      $("hud-combo").textContent = `${session.combo}x`;
+      $("hud-level").textContent = `L${session.diff}`;
+      $("combo-fill").style.width = Math.min(100, session.combo * 10) + "%";
+
+      if (session.mode === "classic" && session.totalQ > 0) {
+        $("hud-qprogress").textContent = `${Math.min(session.qIndex, session.totalQ)}/${session.totalQ}`;
+        $("q-progress-fill").style.width = Math.min(100, ((session.qIndex - 1) / session.totalQ) * 100) + "%";
+      } else if (session.mode === "daily") {
+        $("hud-qprogress").textContent = `${session.qIndex}/${session.totalQ}`;
+        $("q-progress-fill").style.width = Math.min(100, ((session.qIndex - 1) / session.totalQ) * 100) + "%";
+      } else if (session.mode === "boss" && session.boss) {
+        $("hud-qprogress").textContent = `Câu ${session.qIndex}`;
+        const pct = Math.max(0, (session.boss.curHp / session.boss.hp) * 100);
+        $("boss-hp-text").textContent = `${fmtNum(session.boss.curHp)} / ${fmtNum(session.boss.hp)} HP`;
+        $("boss-hp-fill").style.width = pct + "%";
+        $("player-en-text").textContent = `${session.playerEnergy} / 100`;
+        $("player-en-fill").style.width = Math.max(0, session.playerEnergy) + "%";
+        $("q-progress-fill").style.width = (100 - pct) + "%";
+      } else {
+        $("hud-qprogress").textContent = `Câu ${session.qIndex}`;
+        $("q-progress-fill").style.width = Math.min(100, (session.correct % 10) * 10) + "%";
+      }
+
+      $("pu-freeze-cnt").textContent = String(p.powerups.freeze);
+      $("pu-double-cnt").textContent = String(p.powerups.doubleXp);
+      $("pu-shield-cnt").textContent = String(p.powerups.shield);
+      $("pu-hint-cnt").textContent = String(p.powerups.hint);
+
+      $("pu-freeze").disabled = p.powerups.freeze <= 0 || !["timeAttack", "speedDemon"].includes(session.mode) || session.freezeMs > 0;
+      $("pu-double").disabled = p.powerups.doubleXp <= 0 || session.doubleXpCharges > 0;
+      $("pu-double").classList.toggle("active", session.doubleXpCharges > 0);
+      $("pu-shield").disabled = p.powerups.shield <= 0 || session.shieldActive;
+      $("pu-shield").classList.toggle("active", session.shieldActive);
+      $("pu-hint").disabled = (p.powerups.hint <= 0 && session.mode !== "practice") || session.hintUsed;
+    }
+
+    function handleAnswer(rawOverride, isTimeout) {
+      if (!session || session.paused || session.finished || session.questionLocked) return;
+      const inp = $("answer-input");
+      const raw = isTimeout ? "" : (rawOverride !== undefined ? rawOverride : inp.value);
+
+      if (!isTimeout) {
+        const parsed = MathEngine.parseUserNumber(raw);
+        if (parsed === null) {
+          FXEngine.floatPopup("Nhập số hợp lệ!", "var(--warning)", false);
+          inp.focus();
+          return;
+        }
+        processEvaluatedAnswer(parsed, false);
+      } else {
+        processEvaluatedAnswer(null, true);
+      }
+    }
+
+    function processEvaluatedAnswer(parsed, isTimeout) {
+      session.questionLocked = true;
+      $("answer-input").disabled = true;
+      $("btn-submit").disabled = true;
+      $("btn-skip").disabled = true;
+
+      const q = session.currentQ;
+      const p = getProfile();
+      const elapsedSec = Math.max(0.05, (performance.now() - session.questionStartTs) / 1000);
+      const isRight = !isTimeout && Math.abs(parsed - q.answer) <= 1e-7 * Math.max(1, Math.abs(q.answer));
+
+      const cardRect = $("arena-card").getBoundingClientRect();
+      const burstX = cardRect.left + cardRect.width / 2;
+      const burstY = cardRect.top + cardRect.height / 3;
+
+      if (isRight) {
+        session.answered += 1;
+        session.correct += 1;
+        session.combo += 1;
+        session.maxCombo = Math.max(session.maxCombo, session.combo);
+        p.totalAnswered += 1;
+        p.totalCorrect += 1;
+        p.bestCombo = Math.max(p.bestCombo, session.combo);
+        if (q.hasDivision) p.divisionCorrect += 1;
+        if (q.isNegative) p.negativeCorrect += 1;
+        if (p.opStats[q.op]) p.opStats[q.op].c += 1;
+        if (elapsedSec < 1.5) session.wasFastHit = true;
+
+        // Calculate XP & Score
+        const baseXp = session.mode === "practice" ? 40 : 100 * DIFF_INFO[q.level - 1].mult;
+        const refSec = session.mode === "speedDemon" ? (session.qLimitMs / 1000) : 10;
+        let speedBonus = session.mode === "practice" ? 0 : Math.round(Math.max(0, 1 - elapsedSec / refSec) * 50);
+        if (session.currentEvent && session.currentEvent.id === "lightning") speedBonus = Math.round(speedBonus * 1.5);
+
+        let comboBonus = 0;
+        let callout = "CORRECT!";
+        if (session.combo >= 10) { comboBonus = 100; callout = "UNSTOPPABLE!"; }
+        else if (session.combo >= 8) { comboBonus = 70; callout = "LEGENDARY!"; }
+        else if (session.combo >= 5) { comboBonus = 50; callout = "AMAZING!"; }
+        else if (session.combo >= 3) { comboBonus = 25; callout = elapsedSec < 3 ? "PERFECT!" : "GREAT!"; }
+        else if (elapsedSec < 2.2) callout = "PERFECT!";
+
+        let xpGain = Math.round(baseXp + speedBonus + comboBonus);
+        if (session.doubleXpCharges > 0) { xpGain *= 2; session.doubleXpCharges -= 1; }
+        if (session.currentEvent && session.currentEvent.id === "goldRush") xpGain *= 2;
+
+        const scoreGain = Math.round(xpGain * (1 + session.combo * 0.05));
+        session.score += scoreGain;
+        session.xpEarned += xpGain;
+        addXpToProfile(p, xpGain);
+
+        if (session.currentEvent && session.currentEvent.id === "healOrb") {
+          if (session.mode === "boss") session.playerEnergy = Math.min(100, session.playerEnergy + 15);
+          else if ((session.mode === "survival" || session.mode === "endless" || session.mode === "speedDemon") && session.lives < 3) session.lives += 1;
+        }
+
+        // Boss Damage
+        let bossDefeatedNow = false;
+        if (session.mode === "boss" && session.boss) {
+          const speedDmg = Math.round(Math.max(0, 1 - elapsedSec / 10) * 60);
+          const dmg = Math.round(120 * session.boss.mult + speedDmg + Math.min(150, session.combo * 15));
+          session.boss.curHp = Math.max(0, session.boss.curHp - dmg);
+          const av = $("boss-avatar");
+          av.classList.remove("hit", "attack");
+          void av.offsetWidth;
+          av.classList.add("hit");
+          AudioEngine.bossHit();
+          FXEngine.floatPopup(`-${dmg} HP`, "var(--warning)", false);
+          if (session.boss.curHp <= 0) bossDefeatedNow = true;
+        }
+
+        // Reward Mystery Box every 25 total correct answers!
+        if (p.totalCorrect % 25 === 0) {
+          p.mysteryBoxesAvailable += 1;
+          pushToast("📦", "Cột mốc 25 câu đúng! Bạn nhận 1 Mystery Box!");
+        }
+
+        $("arena-card").classList.add("flash-ok");
+        const fb = $("feedback-banner");
+        fb.style.color = "";
+        fb.className = "feedback-banner ok";
+        fb.textContent = `✓ ${callout} +${xpGain} XP`;
+
+        AudioEngine.correct(session.combo);
+        FXEngine.burst(burstX, burstY, "#34D399", session.combo >= 5 ? 30 : 18);
+        FXEngine.floatPopup(`+${xpGain} XP`, "var(--success)", session.combo >= 5);
+        if (session.combo === 10 || session.combo === 20) FXEngine.confetti(55);
+
+        updateHUD();
+        checkAchievements({ mode: session.mode, answered: session.answered, lives: session.lives, fastHit: session.wasFastHit });
+        saveState();
+
+        if (bossDefeatedNow) {
+          advanceTimerId = setTimeout(() => finishGame("victory"), 700);
+          return;
+        }
+        advanceTimerId = setTimeout(() => renderNextQuestion(), session.mode === "speedDemon" ? 420 : 620);
+      } else {
+        // Shield or Shield Surge intercepts penalty!
+        const hasShield = session.shieldActive || (session.currentEvent && session.currentEvent.id === "shieldSurge");
+        if (hasShield && !isTimeout) {
+          if (session.shieldActive) session.shieldActive = false;
+          else session.currentEvent = null;
+          if (session.mode === "speedDemon") session.qRemainingMs = Math.max(session.qRemainingMs, 2500);
+          session.questionLocked = false;
+          $("answer-input").disabled = false;
+          $("btn-submit").disabled = false;
+          $("btn-skip").disabled = false;
+          $("feedback-banner").className = "feedback-banner";
+          $("feedback-banner").style.color = "var(--accent-blue)";
+          $("feedback-banner").textContent = "🛡 Lá chắn đã đỡ đòn! Hãy thử lại câu này.";
+          AudioEngine.powerup();
+          updateHUD();
+          $("answer-input").select();
+          $("answer-input").focus();
+          return;
+        }
+
+        session.answered += 1;
+        session.wrong += 1;
+        session.combo = 0;
+        p.totalAnswered += 1;
+        p.totalWrong += 1;
+        if (p.opStats[q.op]) p.opStats[q.op].w += 1;
+        session.mistakes.push({
+          expr: q.expr,
+          user: isTimeout ? "Hết giờ" : MathEngine.formatAns(parsed),
+          ans: MathEngine.formatAns(q.answer)
+        });
+
+        let endedNow = false;
+        if (session.mode === "survival" || session.mode === "endless" || session.mode === "speedDemon") {
+          session.lives -= 1;
+          if (session.lives <= 0) endedNow = true;
+        } else if (session.mode === "boss" && session.boss) {
+          session.playerEnergy = Math.max(0, session.playerEnergy - session.boss.hit);
+          const av = $("boss-avatar");
+          av.classList.remove("hit", "attack");
+          void av.offsetWidth;
+          av.classList.add("attack");
+          if (session.playerEnergy <= 0) endedNow = true;
+        }
+
+        if (!endedNow && session.mode === "survival" && session.answered >= 30 && session.lives > 0) {
+          checkAchievements({ mode: session.mode, answered: session.answered, lives: session.lives });
+        }
+
+        $("arena-card").classList.add("flash-bad", "shake");
+        const fb = $("feedback-banner");
+        fb.style.color = "";
+        fb.className = "feedback-banner bad";
+        fb.textContent = `✗ ${isTimeout ? "HẾT GIỜ!" : "WRONG!"} Đáp án đúng: ${MathEngine.formatAns(q.answer)}`;
+
+        AudioEngine.wrong();
+        FXEngine.burst(burstX, burstY, "#FB7185", 16);
+        updateHUD();
+        saveState();
+
+        if (endedNow) {
+          advanceTimerId = setTimeout(() => finishGame("defeat"), 850);
+          return;
+        }
+        advanceTimerId = setTimeout(() => renderNextQuestion(), 1100);
+      }
+    }
+
+    function handleSkip() {
+      if (!session || session.paused || session.finished || session.questionLocked) return;
+      if (!["classic", "timeAttack", "endless", "practice"].includes(session.mode)) return;
+      session.questionLocked = true;
+      session.skipped += 1;
+      session.combo = 0;
+      getProfile().totalSkipped += 1;
+      AudioEngine.click();
+      $("feedback-banner").style.color = "";
+      $("feedback-banner").className = "feedback-banner";
+      $("feedback-banner").textContent = `⏭ Đã bỏ qua — Đáp án: ${MathEngine.formatAns(session.currentQ.answer)}`;
+      advanceTimerId = setTimeout(() => renderNextQuestion(), 650);
+    }
+
+    function usePowerup(kind) {
+      if (!session || session.paused || session.finished || session.questionLocked) return;
+      const p = getProfile();
+      if (kind === "freeze") {
+        if (p.powerups.freeze <= 0 || !["timeAttack", "speedDemon"].includes(session.mode) || session.freezeMs > 0) return;
+        p.powerups.freeze -= 1;
+        session.freezeMs = 8000;
+        AudioEngine.powerup();
+        FXEngine.floatPopup("❄ FREEZE 8s!", "var(--accent-blue)", false);
+      } else if (kind === "double") {
+        if (p.powerups.doubleXp <= 0 || session.doubleXpCharges > 0) return;
+        p.powerups.doubleXp -= 1;
+        session.doubleXpCharges = 3;
+        AudioEngine.powerup();
+        FXEngine.floatPopup("⚡ 2× XP (3 câu)!", "var(--warning)", false);
+      } else if (kind === "shield") {
+        if (p.powerups.shield <= 0 || session.shieldActive) return;
+        p.powerups.shield -= 1;
+        session.shieldActive = true;
+        AudioEngine.powerup();
+        FXEngine.floatPopup("🛡 SHIELD ON!", "var(--accent-cyan)", false);
+      } else if (kind === "hint") {
+        if (session.hintUsed) return;
+        if (session.mode !== "practice") {
+          if (p.powerups.hint <= 0) return;
+          p.powerups.hint -= 1;
+        }
+        session.hintUsed = true;
+        $("hint-box").textContent = session.currentQ.hint;
+        $("hint-box").classList.add("show");
+        AudioEngine.click();
+      }
+      saveState();
+      updateHUD();
+    }
+
+    function togglePause(forceState) {
+      if (!session || session.finished) return;
+      const next = forceState !== undefined ? forceState : !session.paused;
+      session.paused = next;
+      if (next) openModal("modal-pause");
+      else {
+        closeModal("modal-pause");
+        lastTickTs = performance.now();
+        if (session.currentQ && !session.questionLocked) $("answer-input").focus({ preventScroll: true });
+      }
+    }
+
+    function finishGame(outcome) {
+      if (!session || session.finished) return;
+      session.finished = true;
+      stopTimers();
+      closeModal("modal-pause");
+
+      const p = getProfile();
+      p.playTimeSec += Math.round(session.activePlayMs / 1000);
+      updateStreak(p);
+
+      const totalEff = session.correct + session.wrong;
+      const acc = totalEff > 0 ? Math.round((session.correct / totalEff) * 100) : 0;
+      const isNewRecord = session.score > p.bestScore && session.score > 0;
+      if (isNewRecord) p.bestScore = session.score;
+
+      if (session.mode === "endless" && session.score > p.endlessBest) {
+        p.endlessBest = session.score;
+        p.endlessMaxLevel = Math.max(p.endlessMaxLevel, session.diff);
+      }
+
+      const isVictory = outcome === "victory" || (session.mode === "timeAttack" && session.correct >= 5);
+      if (isVictory && session.mode !== "practice") p.wins += 1;
+
+      let bonusMsg = "";
+      if (session.mode === "boss" && outcome === "victory" && session.boss) {
+        const bBonus = 400 + session.boss.tier * 250;
+        addXpToProfile(p, bBonus);
+        session.xpEarned += bBonus;
+        p.bossesDefeated += 1;
+        p.bossCleared[String(session.boss.tier)] = true;
+        p.mysteryBoxesAvailable += 1;
+        bonusMsg = `Boss defeated! +${bBonus} XP & +1 Mystery Box!`;
+        AudioEngine.bossDefeat();
+        FXEngine.confetti(120);
+      } else if (session.mode === "daily" && outcome === "victory") {
+        if (p.dailyChallengeLastDate !== todayKey()) {
+          p.dailyChallengeLastDate = todayKey();
+          p.dailyChallengeCompletedCount += 1;
+          addXpToProfile(p, 600);
+          session.xpEarned += 600;
+          p.mysteryBoxesAvailable += 1;
+          bonusMsg = "Hoàn thành Daily Challenge! +600 XP & +1 Mystery Box!";
+        } else {
+          bonusMsg = "Đạt mục tiêu! (Bạn đã nhận thưởng hôm nay rồi.)";
+        }
+        AudioEngine.victory();
+        FXEngine.confetti(90);
+      } else if (isVictory) {
+        AudioEngine.victory();
+        FXEngine.confetti(65);
+      } else if (outcome === "defeat") {
+        AudioEngine.defeat();
+      } else {
+        AudioEngine.victory();
+      }
+
+      p.recentSessions.push({
+        mode: session.mode,
+        score: session.score,
+        acc,
+        correct: session.correct,
+        total: totalEff,
+        date: todayKey()
+      });
+      if (p.recentSessions.length > 10) p.recentSessions.shift();
+
+      checkAchievements({
+        mode: session.mode,
+        ended: true,
+        victory: outcome === "victory",
+        correct: session.correct,
+        wrong: session.wrong,
+        skipped: session.skipped,
+        answered: session.answered,
+        lives: session.lives,
+        playerEnergy: session.playerEnergy,
+        fastHit: session.wasFastHit
+      });
+      saveState();
+
+      // Render Result Modal
+      $("result-icon").textContent = outcome === "defeat" ? "💥" : (session.mode === "boss" ? "👑" : "🏆");
+      $("result-title").textContent = outcome === "defeat" ? "GAME OVER" : (session.mode === "boss" ? "BOSS DEFEATED!" : "HOÀN THÀNH LƯỢT CHƠI!");
+      $("result-subtitle").textContent = bonusMsg || (session.mode === "daily" && outcome === "defeat" ? "Cần ít nhất 10/12 câu đúng (≥80%) để nhận thưởng." : `Độ chính xác: ${acc}%`);
+      $("result-record-badge").style.display = isNewRecord ? "inline-flex" : "none";
+
+      const grid = $("result-grid");
+      clearEl(grid);
+      const items = [
+        ["Điểm số", fmtNum(session.score)],
+        ["XP nhận được", `+${fmtNum(session.xpEarned)}`],
+        ["Đúng / Sai / Bỏ qua", `${session.correct} / ${session.wrong} / ${session.skipped}`],
+        ["Combo cao nhất", `${session.maxCombo}x`]
+      ];
+      for (const [lbl, val] of items) {
+        grid.appendChild(h("div", { className: "mini-stat" },
+          h("div", { className: "mini-stat-val tabular" }, val),
+          h("div", { className: "mini-stat-lbl" }, lbl)
+        ));
+      }
+
+      const mw = $("result-mistakes-wrap");
+      const ml = $("result-mistakes");
+      clearEl(ml);
+      if (session.mistakes.length > 0) {
+        mw.style.display = "block";
+        for (const m of session.mistakes) {
+          ml.appendChild(h("div", { className: "mistake-item" },
+            h("span", { style: { fontWeight: "700" } }, m.expr),
+            h("span", { className: "tabular" },
+              h("span", { style: { color: "var(--danger)", marginRight: "8px" } }, m.user),
+              h("span", { style: { color: "var(--success)", fontWeight: "800" } }, `→ ${m.ans}`)
+            )
+          ));
+        }
+      } else mw.style.display = "none";
+
+      $("btn-res-box").style.display = p.mysteryBoxesAvailable > 0 ? "inline-flex" : "none";
+      openModal("modal-result");
+    }
+
+    /* ==================== STATS & SVG CHARTS ==================== */
+    function renderStats() {
+      const p = getProfile();
+      const acc = p.totalAnswered > 0 ? ((p.totalCorrect / p.totalAnswered) * 100) : 0;
+      const mins = Math.floor(p.playTimeSec / 60);
+      const secs = p.playTimeSec % 60;
+
+      const kpi = $("stats-kpi-grid");
+      clearEl(kpi);
+      const kpis = [
+        ["Tổng câu hỏi", fmtNum(p.totalAnswered)],
+        ["Câu đúng", fmtNum(p.totalCorrect)],
+        ["Câu sai", fmtNum(p.totalWrong)],
+        ["Tỷ lệ chính xác", acc.toFixed(1) + "%"],
+        ["Tổng XP", fmtNum(p.xp)],
+        ["Combo cao nhất", p.bestCombo + "x"],
+        ["Điểm cao nhất", fmtNum(p.bestScore)],
+        ["Thời gian chơi", `${mins}p ${secs}s`],
+        ["Số trận thắng", fmtNum(p.wins)],
+        ["Boss đã hạ", fmtNum(p.bossesDefeated)]
+      ];
+      for (const [l, v] of kpis) {
+        kpi.appendChild(h("div", { className: "kpi-card" },
+          h("div", { className: "kpi-val tabular" }, v),
+          h("div", { className: "kpi-lbl" }, l)
+        ));
+      }
+
+      // 1. SVG Accuracy Donut Gauge (r=42, C=263.89)
+      const donutWrap = $("chart-donut");
+      clearEl(donutWrap);
+      const r = 42;
+      const C = 2 * Math.PI * r;
+      const offset = C * (1 - acc / 100);
+      const svgD = svgEl("svg", { width: "140", height: "140", viewBox: "0 0 110 110", role: "img", "aria-label": `Độ chính xác ${acc.toFixed(1)}%` },
+        svgEl("circle", { cx: "55", cy: "55", r: String(r), fill: "none", stroke: "var(--border-subtle)", "stroke-width": "12" }),
+        svgEl("circle", {
+          cx: "55", cy: "55", r: String(r), fill: "none", stroke: "var(--accent-cyan)", "stroke-width": "12",
+          "stroke-linecap": "round", "stroke-dasharray": C.toFixed(2), "stroke-dashoffset": offset.toFixed(2),
+          transform: "rotate(-90 55 55)"
+        }),
+        svgEl("text", { x: "55", y: "59", "text-anchor": "middle", fill: "var(--text-primary)", "font-size": "19", "font-weight": "900" }, `${Math.round(acc)}%`)
+      );
+      donutWrap.appendChild(svgD);
+
+      // 2. SVG Operations Bar Chart
+      const opsWrap = $("chart-ops");
+      clearEl(opsWrap);
+      const ops = [
+        { k: "+", lbl: "+" },
+        { k: "-", lbl: "−" },
+        { k: "*", lbl: "×" },
+        { k: "/", lbl: "÷" }
+      ];
+      const svgOps = svgEl("svg", { width: "100%", height: "150", viewBox: "0 0 280 150", role: "img", "aria-label": "Biểu đồ độ chính xác theo phép toán" });
+      ops.forEach((o, i) => {
+        const st = p.opStats[o.k] || { c: 0, w: 0 };
+        const tot = st.c + st.w;
+        const pct = tot > 0 ? Math.round((st.c / tot) * 100) : 0;
+        const bh = Math.max(4, Math.round((pct / 100) * 90));
+        const x = 24 + i * 64;
+        const y = 114 - bh;
+        svgOps.appendChild(svgEl("rect", { x, y, width: "36", height: bh, rx: "6", fill: pct >= 75 ? "var(--success)" : (pct >= 40 ? "var(--accent-cyan)" : "var(--danger)") }));
+        svgOps.appendChild(svgEl("text", { x: x + 18, y: y - 5, "text-anchor": "middle", fill: "var(--text-primary)", "font-size": "11", "font-weight": "700" }, tot ? pct + "%" : "-"));
+        svgOps.appendChild(svgEl("text", { x: x + 18, y: "136", "text-anchor": "middle", fill: "var(--text-secondary)", "font-size": "16", "font-weight": "900" }, o.lbl));
+      });
+      opsWrap.appendChild(svgOps);
+
+      // 3. SVG Recent 10 Sessions Bar Chart
+      const histWrap = $("chart-history");
+      clearEl(histWrap);
+      const sess = p.recentSessions;
+      if (sess.length === 0) {
+        histWrap.appendChild(h("div", { className: "muted text-center", style: { padding: "36px 0", fontSize: "0.9rem" } }, "Chưa có lượt chơi nào."));
+      } else {
+        const maxS = Math.max(100, ...sess.map((s) => s.score));
+        const svgH = svgEl("svg", { width: "100%", height: "150", viewBox: "0 0 300 150", role: "img", "aria-label": "Biểu đồ điểm 10 lượt gần nhất" });
+        const bw = Math.min(22, Math.floor(260 / sess.length) - 4);
+        sess.forEach((s, i) => {
+          const bh = Math.max(6, Math.round((s.score / maxS) * 95));
+          const x = 18 + i * (bw + 6);
+          const y = 118 - bh;
+          svgH.appendChild(svgEl("rect", { x, y, width: bw, height: bh, rx: "4", fill: "var(--accent-purple)" }));
+          svgH.appendChild(svgEl("text", { x: x + bw / 2, y: Math.max(12, y - 4), "text-anchor": "middle", fill: "var(--text-primary)", "font-size": "8.5", "font-weight": "700" }, s.score >= 1000 ? (s.score / 1000).toFixed(1) + "k" : String(s.score)));
+          svgH.appendChild(svgEl("text", { x: x + bw / 2, y: "136", "text-anchor": "middle", fill: "var(--text-muted)", "font-size": "9" }, `#${i + 1}`));
+        });
+        histWrap.appendChild(svgH);
+      }
+
+      // 4. Local Profiles Leaderboard
+      const tbody = $("lb-tbody");
+      clearEl(tbody);
+      const sorted = Object.values(state.profiles).sort((a, b) => b.xp - a.xp);
+      sorted.forEach((pr, idx) => {
+        const lv = getLevelInfo(pr.xp);
+        const pa = pr.totalAnswered > 0 ? Math.round((pr.totalCorrect / pr.totalAnswered) * 100) : 0;
+        const isActive = pr.id === state.activeProfileId;
+        const acts = h("div", { className: "flex-wrap" },
+          !isActive ? h("button", {
+            type: "button", className: "btn btn-sm btn-primary",
+            onClick: () => { AudioEngine.click(); state.activeProfileId = pr.id; saveState(); renderStats(); }
+          }, "Chọn") : h("span", { className: "tag", style: { borderColor: "var(--success)", color: "var(--success)" } }, "Đang dùng"),
+          sorted.length > 1 ? h("button", {
+            type: "button", className: "btn btn-sm btn-danger",
+            onClick: () => confirmAction("Xóa hồ sơ", `Xóa vĩnh viễn hồ sơ "${pr.name}"?`, () => {
+              delete state.profiles[pr.id];
+              if (state.activeProfileId === pr.id) state.activeProfileId = Object.keys(state.profiles)[0];
+              saveState(); renderStats();
+            })
+          }, "Xóa") : null
+        );
+        tbody.appendChild(h("tr", { className: isActive ? "active-row" : "" },
+          h("td", { className: "tabular" }, idx === 0 ? "🥇" : (idx === 1 ? "🥈" : (idx === 2 ? "🥉" : String(idx + 1)))),
+          h("td", null, pr.name),
+          h("td", null, `Lv.${lv.level} ${lv.name}`),
+          h("td", { className: "tabular" }, fmtNum(pr.xp)),
+          h("td", { className: "tabular" }, fmtNum(pr.bestScore)),
+          h("td", { className: "tabular" }, pa + "%"),
+          h("td", null, acts)
+        ));
+      });
+    }
+
+    /* ==================== ACHIEVEMENTS ==================== */
+    function renderAchievements() {
+      const p = getProfile();
+      const grid = $("ach-grid");
+      clearEl(grid);
+      const count = Object.keys(p.unlockedAchievements).length;
+      $("ach-progress-txt").textContent = `${count}/${ACHIEVEMENTS.length}`;
+
+      for (const a of ACHIEVEMENTS) {
+        const unlocked = Boolean(p.unlockedAchievements[a.id]);
+        const hideInfo = a.secret && !unlocked;
+        grid.appendChild(h("div", { className: "ach-card" + (unlocked ? " unlocked" : "") },
+          h("div", { className: "ach-icon" }, hideInfo ? "❓" : a.icon),
+          h("div", null,
+            h("div", { className: "ach-title" }, hideInfo ? "Thành tựu bí mật" : a.title),
+            h("div", { className: "ach-desc" }, hideInfo ? "Hoàn thành điều kiện ẩn để mở khóa." : a.desc),
+            h("div", { className: "ach-status" }, unlocked ? "✅ Đã mở khóa" : "🔒 Chưa mở")
+          )
+        ));
+      }
+    }
+
+    /* ==================== DAILY REWARD & MYSTERY BOX ==================== */
+    function renderDailyReward() {
+      const p = getProfile();
+      const claimedToday = p.dailyRewardLastDate === todayKey();
+      const lastClaimIdx = claimedToday ? (p.dailyRewardDay + DAILY_REWARDS.length - 1) % DAILY_REWARDS.length : -1;
+      $("reward-streak-txt").textContent = `${p.streak} ngày`;
+      $("reward-freeze-txt").textContent = String(p.streakFreezes);
+      const grid = $("reward-grid");
+      clearEl(grid);
+      DAILY_REWARDS.forEach((r, idx) => {
+        const isClaimed = claimedToday ? (idx <= lastClaimIdx) : (idx < p.dailyRewardDay);
+        const isToday = !claimedToday && idx === p.dailyRewardDay;
+        grid.appendChild(h("div", { className: "reward-day" + (isToday ? " today" : (isClaimed ? " claimed" : "")) },
+          h("div", { style: { fontWeight: "900" } }, `Ngày ${r.day}`),
+          h("div", { className: "muted", style: { marginTop: "4px" } }, r.label),
+          isClaimed ? h("div", { style: { color: "var(--success)", fontWeight: "800" } }, "✓") : null
+        ));
+      });
+      $("btn-claim-reward").disabled = claimedToday;
+      $("btn-claim-reward").textContent = claimedToday ? "Đã nhận hôm nay" : "✨ Nhận thưởng hôm nay";
+    }
+
+    function claimDailyReward() {
+      const p = getProfile();
+      if (p.dailyRewardLastDate === todayKey()) return;
+      const rew = DAILY_REWARDS[p.dailyRewardDay];
+      rew.apply(p);
+      p.dailyRewardLastDate = todayKey();
+      p.dailyRewardDay = (p.dailyRewardDay + 1) % DAILY_REWARDS.length;
+      updateStreak(p);
+      AudioEngine.boxOpen();
+      FXEngine.confetti(60);
+      saveState();
+      renderDailyReward();
+      renderHome();
+      pushToast("🎁", `Nhận thưởng Ngày ${rew.day}: ${rew.label}`);
+    }
+
+    function openMysteryBoxModal() {
+      const p = getProfile();
+      $("box-left-txt").textContent = String(p.mysteryBoxesAvailable);
+      $("box-result-txt").textContent = p.mysteryBoxesAvailable > 0 ? "Nhấn mở để nhận phần thưởng ngẫu nhiên!" : "Bạn đã mở hết hộp hiện có.";
+      $("box-icon").textContent = "🎁";
+      $("btn-trigger-box").disabled = p.mysteryBoxesAvailable <= 0;
+      openModal("modal-box");
+    }
+
+    function triggerMysteryBox() {
+      const p = getProfile();
+      if (p.mysteryBoxesAvailable <= 0) return;
+      p.mysteryBoxesAvailable -= 1;
+      p.mysteryBoxesOpened += 1;
+      let roll = Math.random();
+      let chosen = MYSTERY_LOOT[0];
+      for (const item of MYSTERY_LOOT) {
+        if (roll < item.p) { chosen = item; break; }
+        roll -= item.p;
+      }
+      chosen.apply(p);
+      $("box-icon").textContent = "🎉";
+      $("box-result-txt").textContent = chosen.label;
+      $("box-left-txt").textContent = String(p.mysteryBoxesAvailable);
+      $("btn-trigger-box").disabled = p.mysteryBoxesAvailable <= 0;
+      AudioEngine.boxOpen();
+      FXEngine.confetti(75);
+      checkAchievements({});
+      saveState();
+      renderHome();
+    }
+
+    /* ==================== SETTINGS ==================== */
+    function renderSettings() {
+      const s = state.settings;
+      $("set-theme").value = s.theme;
+      $("set-sound").checked = s.sound;
+      $("set-volume").value = String(Math.round(s.volume * 100));
+      $("set-vol-label").textContent = Math.round(s.volume * 100) + "%";
+      $("set-effects").checked = s.effects;
+      $("set-keypad").value = s.keypadMode;
+      $("set-diff").value = String(s.difficulty);
+      $("set-classic-count").value = String(s.classicCount);
+      $("set-ta-sec").value = String(s.timeAttackSec);
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `mathverse-backup-${todayKey()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      pushToast("⬇", "Đã tải tệp sao lưu JSON.");
+    }
+
+    function importJsonFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          state = sanitizeState(parsed);
+          selectedDiff = state.settings.difficulty;
+          applyThemeAndPrefs();
+          saveState();
+          renderSettings();
+          renderHome();
+          pushToast("⬆", "Khôi phục dữ liệu thành công!");
+        } catch {
+          pushToast("⚠️", "Tệp JSON không hợp lệ.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* ==================== EVENT BINDING ==================== */
+    function bindEvents() {
+      document.addEventListener("pointerdown", () => AudioEngine.unlock(), { once: true });
+
+      $("btn-brand-home").addEventListener("click", () => {
+        if (session && !session.finished && $("screen-game").classList.contains("active")) {
+          confirmAction("Rời trận đấu?", "Tiến trình câu hỏi đang dở của lượt này sẽ kết thúc.", () => {
+            stopTimers(); session.finished = true; session = null; showScreen("home");
+          });
+        } else showScreen("home");
+      });
+
+      document.querySelectorAll("[data-goto]").forEach((btn) => {
+        btn.addEventListener("click", () => { AudioEngine.click(); showScreen(btn.dataset.goto); });
+      });
+
+      document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          AudioEngine.click();
+          const id = btn.dataset.closeModal;
+          closeModal(id);
+          if (id === "modal-box" && boxOpenedFromResult && session && session.finished) {
+            boxOpenedFromResult = false;
+            $("btn-res-box").style.display = getProfile().mysteryBoxesAvailable > 0 ? "inline-flex" : "none";
+            openModal("modal-result");
+          }
+        });
+      });
+
+      $("btn-top-theme").addEventListener("click", () => {
+        state.settings.theme = state.settings.theme === "dark" ? "light" : "dark";
+        applyThemeAndPrefs(); saveState(); AudioEngine.click();
+      });
+
+      $("btn-top-sound").addEventListener("click", () => {
+        state.settings.sound = !state.settings.sound;
+        applyThemeAndPrefs(); saveState();
+        if (state.settings.sound) AudioEngine.click();
+      });
+
+      $("btn-top-tutorial").addEventListener("click", () => { AudioEngine.click(); openModal("modal-tutorial"); });
+      $("btn-open-tutorial").addEventListener("click", () => { AudioEngine.click(); openModal("modal-tutorial"); });
+      $("btn-dismiss-warn").addEventListener("click", () => $("storage-warn").classList.remove("show"));
+
+      // Home actions
+      $("btn-play-now").addEventListener("click", () => { AudioEngine.click(); showScreen("modes"); });
+      $("btn-quick-daily").addEventListener("click", () => { AudioEngine.click(); startGame("daily"); });
+      $("btn-open-reward").addEventListener("click", () => { AudioEngine.click(); renderDailyReward(); openModal("modal-reward"); });
+      $("btn-claim-reward").addEventListener("click", claimDailyReward);
+      $("btn-open-box").addEventListener("click", () => { AudioEngine.click(); boxOpenedFromResult = false; openMysteryBoxModal(); });
+      $("btn-trigger-box").addEventListener("click", triggerMysteryBox);
+      $("btn-switch-profile").addEventListener("click", () => { AudioEngine.click(); showScreen("stats"); });
+
+      $("nav-modes").addEventListener("click", () => { AudioEngine.click(); showScreen("modes"); });
+      $("nav-leaderboard").addEventListener("click", () => { AudioEngine.click(); showScreen("stats"); });
+      $("nav-achievements").addEventListener("click", () => { AudioEngine.click(); showScreen("achievements"); });
+      $("nav-settings").addEventListener("click", () => { AudioEngine.click(); showScreen("settings"); });
+
+      $("btn-close-boss-picker").addEventListener("click", () => $("boss-picker").classList.remove("show"));
+
+      // Gameplay controls
+      $("btn-submit").addEventListener("click", () => handleAnswer());
+      $("btn-skip").addEventListener("click", handleSkip);
+      $("btn-toggle-sign").addEventListener("click", () => {
+        if (!session || session.questionLocked) return;
+        const inp = $("answer-input");
+        toggleInputSign(inp);
+        inp.focus();
+      });
+
+      $("pu-freeze").addEventListener("click", () => usePowerup("freeze"));
+      $("pu-double").addEventListener("click", () => usePowerup("double"));
+      $("pu-shield").addEventListener("click", () => usePowerup("shield"));
+      $("pu-hint").addEventListener("click", () => usePowerup("hint"));
+
+      $("btn-game-pause").addEventListener("click", () => { AudioEngine.click(); togglePause(true); });
+      $("btn-game-restart").addEventListener("click", () => {
+        if (!session) return;
+        const m = session.mode;
+        const tier = session.boss ? session.boss.tier : 1;
+        AudioEngine.click();
+        startGame(m, { diff: selectedDiff, bossTier: tier });
+      });
+      $("btn-game-exit").addEventListener("click", () => {
+        confirmAction("Thoát lượt chơi?", "Bạn muốn kết thúc lượt này và quay lại màn chọn chế độ?", () => {
+          if (session && !session.finished && session.answered > 0 && ((session.mode === "classic" && session.totalQ === 0) || session.mode === "practice")) {
+            finishGame("done");
+            return;
+          }
+          stopTimers();
+          if (session) session.finished = true;
+          session = null;
+          showScreen("modes");
+        });
+      });
+
+      // Practice filter
+      document.querySelectorAll("#practice-bar [data-op]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#practice-bar [data-op]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          practiceOpFilter = btn.dataset.op;
+          if (session && session.mode === "practice" && !session.finished) renderNextQuestion();
+        });
+      });
+
+      // Keypad
+      $("keypad").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-kp]");
+        if (!btn || !session || session.paused || session.finished || session.questionLocked) return;
+        const key = btn.dataset.kp;
+        const inp = $("answer-input");
+        if (key === "ok") handleAnswer();
+        else if (key === "del") inp.value = inp.value.slice(0, -1);
+        else if (key === "clr") inp.value = "";
+        else if (key === "-") toggleInputSign(inp);
+        else if (key === ".") {
+          if (!inp.value.includes(".") && !inp.value.includes(",")) inp.value += inp.value === "" || inp.value === "-" ? "0." : ".";
+        } else {
+          if (inp.value.length < 14) inp.value += key;
+        }
+        AudioEngine.click();
+      });
+
+      // Keyboard shortcuts
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && $("modal-confirm").classList.contains("open")) {
+          e.preventDefault(); closeModal("modal-confirm"); confirmCallback = null; return;
+        }
+        if (e.repeat) return;
+        if (!session || session.finished || !$("screen-game").classList.contains("active")) return;
+        if (e.key === "Escape") { e.preventDefault(); togglePause(); return; }
+        if (session.paused) return;
+        if (e.key === "Enter") { e.preventDefault(); handleAnswer(); return; }
+        const k = e.key.toLowerCase();
+        if (k === "q") { e.preventDefault(); usePowerup("freeze"); }
+        else if (k === "w") { e.preventDefault(); usePowerup("double"); }
+        else if (k === "e") { e.preventDefault(); usePowerup("shield"); }
+        else if (k === "h") { e.preventDefault(); usePowerup("hint"); }
+      });
+
+      // Pause modal buttons
+      $("btn-pause-resume").addEventListener("click", () => { AudioEngine.click(); togglePause(false); });
+      $("btn-pause-restart").addEventListener("click", () => {
+        closeModal("modal-pause");
+        const m = session.mode;
+        const tier = session.boss ? session.boss.tier : 1;
+        startGame(m, { diff: selectedDiff, bossTier: tier });
+      });
+      $("btn-pause-exit").addEventListener("click", () => {
+        closeModal("modal-pause");
+        if (session && !session.finished && session.answered > 0 && ((session.mode === "classic" && session.totalQ === 0) || session.mode === "practice")) {
+          finishGame("done");
+          return;
+        }
+        stopTimers();
+        if (session) session.finished = true;
+        session = null;
+        showScreen("modes");
+      });
+
+      // Result modal buttons
+      $("btn-res-again").addEventListener("click", () => {
+        closeModal("modal-result");
+        const m = session.mode;
+        const tier = session.boss ? session.boss.tier : 1;
+        startGame(m, { diff: selectedDiff, bossTier: tier });
+      });
+      $("btn-res-box").addEventListener("click", () => {
+        closeModal("modal-result");
+        boxOpenedFromResult = true;
+        openMysteryBoxModal();
+      });
+      $("btn-res-modes").addEventListener("click", () => { closeModal("modal-result"); showScreen("modes"); });
+      $("btn-res-home").addEventListener("click", () => { closeModal("modal-result"); showScreen("home"); });
+
+      // Confirm modal
+      $("btn-confirm-yes").addEventListener("click", () => {
+        closeModal("modal-confirm");
+        const cb = confirmCallback; confirmCallback = null;
+        if (cb) cb();
+      });
+      $("btn-confirm-no").addEventListener("click", () => {
+        closeModal("modal-confirm"); confirmCallback = null;
+      });
+
+      // Add profile
+      $("btn-add-profile").addEventListener("click", () => {
+        const inp = $("new-profile-name");
+        const name = inp.value.trim().slice(0, 20);
+        if (!name) return;
+        if (Object.keys(state.profiles).length >= MAX_PROFILES) {
+          pushToast("⚠️", `Tối đa ${MAX_PROFILES} hồ sơ trên trình duyệt.`); return;
+        }
+        const np = createDefaultProfile(name);
+        state.profiles[np.id] = np;
+        state.activeProfileId = np.id;
+        inp.value = "";
+        saveState(); AudioEngine.click(); renderStats();
+        pushToast("👤", `Đã tạo hồ sơ "${np.name}"`);
+      });
+
+      // Settings bindings
+      $("set-theme").addEventListener("change", (e) => { state.settings.theme = e.target.value; applyThemeAndPrefs(); saveState(); });
+      $("set-sound").addEventListener("change", (e) => { state.settings.sound = e.target.checked; applyThemeAndPrefs(); saveState(); });
+      $("set-volume").addEventListener("input", (e) => {
+        const val = Number(e.target.value);
+        state.settings.volume = val / 100;
+        $("set-vol-label").textContent = val + "%";
+        AudioEngine.updateVolume();
+        saveState();
+      });
+      $("set-effects").addEventListener("change", (e) => { state.settings.effects = e.target.checked; applyThemeAndPrefs(); saveState(); });
+      $("set-keypad").addEventListener("change", (e) => { state.settings.keypadMode = e.target.value; applyThemeAndPrefs(); saveState(); });
+      $("set-diff").addEventListener("change", (e) => { state.settings.difficulty = Number(e.target.value); selectedDiff = state.settings.difficulty; saveState(); });
+      $("set-classic-count").addEventListener("change", (e) => { state.settings.classicCount = Number(e.target.value); saveState(); });
+      $("set-ta-sec").addEventListener("change", (e) => { state.settings.timeAttackSec = Number(e.target.value); saveState(); });
+
+      $("btn-export-json").addEventListener("click", exportJson);
+      $("btn-import-json").addEventListener("click", () => $("import-file-input").click());
+      $("import-file-input").addEventListener("change", (e) => { importJsonFile(e.target.files[0]); e.target.value = ""; });
+
+      $("btn-reset-data").addEventListener("click", () => {
+        confirmAction("Xóa toàn bộ dữ liệu?", "Tất cả hồ sơ, XP, chuỗi ngày và thành tựu sẽ bị xóa vĩnh viễn!", () => {
+          stopTimers();
+          session = null;
+          state = createDefaultState();
+          selectedDiff = state.settings.difficulty;
+          if (canPersist) {
+            try { window.localStorage.removeItem(STORE_KEY); } catch { /* ignore */ }
+          }
+          FXEngine.clear();
+          applyThemeAndPrefs();
+          renderSettings();
+          showScreen("home");
+          pushToast("🧹", "Đã đặt lại toàn bộ dữ liệu.");
+        });
+      });
+
+      // Auto-pause on tab hidden / screen lock (Page Visibility API)
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && session && !session.paused && !session.finished && $("screen-game").classList.contains("active")) {
+          togglePause(true);
+        }
+      });
+    }
+
+    /* ==================== INIT ==================== */
+    if (!canPersist) $("storage-warn").classList.add("show");
+    applyThemeAndPrefs();
+    bindEvents();
+    renderHome();
+  })();
+  </script>
+</body>
+</html>
