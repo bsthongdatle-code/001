@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>thongdat.space — Không gian cá nhân</title>
+  <meta name="description" content="Trang chủ cá nhân thongdat.space — khám phá Thư viện, góc Furina và hành trình Sự nghiệp.">
+
+  <!-- Đường dẫn tuyệt đối đến favicon.png (bắt buộc trên mọi trang) -->
+  <link rel="icon" type="image/png" href="https://thongdat.space/favicon.png">
+  <link rel="apple-touch-icon" href="https://thongdat.space/favicon.png">
+
+  <!-- Phông chữ hỗ trợ tiếng Việt mượt mà: Lora + Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Áp dụng theme ngay trước khi vẽ giao diện để không bị nháy màn hình -->
+  <script>
+    (function () {
+      var saved = localStorage.getItem('thongdat-theme');
+      var theme = (saved === 'light' || saved === 'dark')
+        ? saved
+        : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="page-entering">
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand" id="brand-link" data-transition-link>
+        <img src="favicon.png" alt="Biểu tượng thongdat.space" class="brand-icon" width="30" height="30">
+        <span>thongdat.space</span>
+      </a>
+
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Chuyển sang giao diện tối">
+          <span class="theme-icon-wrap" aria-hidden="true">
+            <svg class="icon-moon" viewBox="0 0 24 24">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+          </span>
+          <span id="theme-label">Tối</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="hub-main">
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="hero-eyebrow">Chào mừng đến với không gian cá nhân</p>
+      <h1 class="hero-title" id="hero-title">Bạn muốn ghé thăm góc nào hôm nay?</h1>
+      <p class="hero-subtitle">Chọn một trong ba cánh cửa dưới đây để khám phá từng phần riêng biệt trên thongdat.space.</p>
+    </section>
+
+    <section class="portal-grid" aria-label="Các khu vực chính">
+      <!-- Thẻ 1: Thư viện -->
+      <div class="portal-card-slot">
+        <a href="thu-vien.html" class="portal-card" id="card-library" data-section="library" data-transition-link>
+          <div class="card-media">
+            <img src="assets/thu-vien.jpg" alt="Minh họa góc đọc sách và kệ gỗ ấm áp" loading="eager">
+          </div>
+          <div class="card-body">
+            <span class="card-index">01 · Lưu trữ</span>
+            <h2 class="card-title">Thư viện</h2>
+            <p class="card-desc">Nơi cất giữ sách hay, ghi chú, tài liệu học tập và những ý tưởng đáng đọc lại.</p>
+            <div class="card-footer">
+              <span class="card-cta">Mở thư viện</span>
+              <span class="card-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M5 12h14M13 6l6 6-6 6"></path>
+                </svg>
+              </span>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Thẻ 2: Furina -->
+      <div class="portal-card-slot">
+        <a href="furina.html" class="portal-card" id="card-furina" data-section="furina" data-transition-link>
+          <div class="card-media">
+            <img src="assets/furina.jpg" alt="Minh họa mặt hồ xanh trong với lông vũ trắng và hoa súng" loading="eager">
+          </div>
+          <div class="card-body">
+            <span class="card-index">02 · Sưu tầm</span>
+            <h2 class="card-title">Furina</h2>
+            <p class="card-desc">Góc nhỏ dành riêng cho Furina — bộ sưu tập hình ảnh, cảm hứng và những khoảnh khắc yêu thích.</p>
+            <div class="card-footer">
+              <span class="card-cta">Khám phá Furina</span>
+              <span class="card-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M5 12h14M13 6l6 6-6 6"></path>
+                </svg>
+              </span>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Thẻ 3: Sự nghiệp -->
+      <div class="portal-card-slot">
+        <a href="su-nghiep.html" class="portal-card" id="card-career" data-section="career" data-transition-link>
+          <div class="card-media">
+            <img src="assets/su-nghiep.jpg" alt="Minh họa bàn làm việc tối giản bên cửa sổ đón nắng sớm" loading="eager">
+          </div>
+          <div class="card-body">
+            <span class="card-index">03 · Hành trình</span>
+            <h2 class="card-title">Sự nghiệp</h2>
+            <p class="card-desc">Các dự án đã thực hiện, kỹ năng theo đuổi và những cột mốc trên con đường phát triển bản thân.</p>
+            <div class="card-footer">
+              <span class="card-cta">Xem hành trình</span>
+              <span class="card-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M5 12h14M13 6l6 6-6 6"></path>
+                </svg>
+              </span>
+            </div>
+          </div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 thongdat.space</span>
+    <span>Vibe coding từng bước nhỏ</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
